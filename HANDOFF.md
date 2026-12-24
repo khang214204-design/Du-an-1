@@ -100,3 +100,7 @@ PORT=8080 node server.js
 - Thiết kế mới: [docs/gdd/02-realtime-combat-and-map-design.md](docs/gdd/02-realtime-combat-and-map-design.md) (thay §5 đánh theo lượt).
 - **Trưởng code**: code/server/renderer. **ai-pho**: chỉ asset, nhánh `feat/assets-r2`, xem [docs/handoff/ASSET-SPEC-AI-PHO.md](docs/handoff/ASSET-SPEC-AI-PHO.md) (có prompt dán sẵn).
 - Skill gamedev (Apache-2.0): `.agents/skills/gamedev/`.
+- **Đã tích hợp PR #1 (`feat/assets-r2` — trọn bộ 10/10 lô asset từ `ai-pho`)** vào `main` cục bộ (`b427955`): Tilesets, Props tách tán, `hero_attack`, `mob_wind_wolf`, `mob_boar`, `boss_wolf_king`, 8 VFX + bitmap digits, FX sương/ánh sáng/lá rơi, UI HUD & icon kỹ năng/vật phẩm. Xem `public/assets/MANIFEST.md` & `public/assets/CREDITS.md`.
+- Tài liệu tham khảo HD-2D & ánh sáng: [docs/research/06-hd2d-lighting-and-visual-references.md](docs/research/06-hd2d-lighting-and-visual-references.md).
+- Bản thử nghiệm M2 chạy **Offline-first** (lưu `localStorage`, đánh tay real-time trực tiếp trên bản đồ; thêm `?online=1` để bật thử kết nối WebSocket M1/M3).
+

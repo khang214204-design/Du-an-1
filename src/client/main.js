@@ -1,55 +1,67 @@
 import {
-  WORLD_W,
-  WORLD_H,
+  ACTIVE_SKILLS,
   AVATARS,
+  COMBO_HITS,
+  ITEMS,
+  LINH_VAN_PASSIVES,
+  QUESTS,
   REALMS,
   SPIRIT_ROOTS,
-  ACTIVE_SKILLS,
-  AUTO_SKILLS,
-  ITEMS,
-  ENEMIES,
   ZONES,
-  QUESTS,
-  calcStats,
   calcCombatPower,
+  calcStats,
+  resolveSkill,
 } from '../shared/gameData.js';
-import { PixelVfxLayer } from './vfx.js';
+import { angleToDir } from '../shared/combat.js';
 import {
-  drawZoneBackground,
-  drawLandmark,
-  drawLantern,
-  drawPortal,
-  drawHerbNode,
-  getBeastSprite,
-} from './pixelArt.js';
+  assets,
+  getItemIconDataUrl,
+  getSkillIconDataUrl,
+  loadAllAssets,
+} from './assets.js';
+import {
+  requestAttack,
+  requestDodge,
+  requestSkill,
+  spawnVfxAnim,
+  spawnZoneMobs,
+  updateRealTime,
+  useQuickPill,
+} from './combatEngine.js';
+import { getZoneMap } from './mapData.js';
+import { WorldRenderer } from './renderer.js';
+import { PixelVfxLayer } from './vfx.js';
 
-// ==================== ASSETS ====================
-const images = {};
-const SPRITE_URLS = {
-  wuxia_blue: '/assets/sprites/hero_walk_4dir.png',
-  maple_blade: '/assets/sprites/swordsman_maple.png',
-  jade_sister: '/assets/sprites/senior_sister.png',
-  npc_elder_tea: '/assets/sprites/npc_elder_tea.png',
-  npc_herbalist_chat: '/assets/sprites/npc_herbalist_chat.png',
-  npc_scout_bow: '/assets/sprites/npc_scout_bow.png',
-  pet_shiba: '/assets/sprites/pet_shiba.png',
-  pet_cat: '/assets/sprites/pet_cat.png',
-};
-
-for (const [k, url] of Object.entries(SPRITE_URLS)) {
-  const img = new Image();
-  img.src = url;
-  images[k] = img;
-}
-
+const SAVE_KEY = 'ptvd_m2_offline_save_v1';
+const ONLINE_MODE = new URLSearchParams(window.location.search).get('online') === '1';
 const DIR_ROW = { S: 0, E: 1, N: 2, W: 3 };
 
-// ==================== STATE ====================
+const renderer = new WorldRenderer();
+const titleVfx = new PixelVfxLayer(320, 180);
+titleVfx.spawn('fireflies', { x: 160, y: 170, fxLayer: 'front', tag: 'bg' });
+const btVfx = new PixelVfxLayer(420, 220);
+
 const state = {
   screen: 'title', // title | prologue | world
   reducedMotion: false,
-  preview: { avatarIdx: 0, dirIdx: 0, walking: false, zoomed: false, animT: 0 },
+  preview: { avatarIdx: 0, dirIdx: 0, dirs: ['S', 'E', 'N', 'W'], walking: false, zoomed: false, animT: 0 },
   prologueStep: 0,
+
+  lanternMode: 'cone', // 'cone' | 'radial'
+  trauma: 0,
+  hitStop: 0,
+  comboStep: 0,
+  comboWindowT: 0,
+  inputBuffer: null,
+  dodgeCd: 0,
+  pillCd: 0,
+  shield: 0,
+  shieldT: 0,
+  atkBuffPct: 0,
+  atkBuffT: 0,
+  skillCds: {},
+  linhVanIcd: {},
+  mouseAimFresh: false,
 
   player: {
     id: null,
@@ -58,39 +70,62 @@ const state = {
     realm: 0,
     spiritRoot: null,
     tuVi: 0,
-    hp: 120,
-    mp: 50,
+    hp: 130,
+    mp: 60,
+    stamina: 100,
     satiety: 100,
     stones: 12,
     zone: 'forest',
-    x: 245,
-    y: 340,
+    x: 204,
+    y: 384,
     dir: 'E',
+    aimAngle: 0,
     moving: false,
     meditating: false,
+    action: 'idle',
+    actionT: 0,
+    actionDuration: 0,
+    iFrames: 0,
+    hitFlash: 0,
     animT: 0,
-    autoSlots: ['guard_shield', 'qi_charge', 'hunter_focus'],
-    bag: { healing_pill: 3, tu_vi_pill: 0, wolf_meat: 1, herb: 0, jade_shard: 0 },
+    linhVanSlots: ['auto_shield', 'counter_qi', 'combo_surge'],
+    bag: { healing_pill: 3, tu_vi_pill: 0, wolf_meat: 1, boar_hide: 0, herb: 0, jade_shard: 0, boss_soul: 0 },
     questIdx: 0,
     flags: {
       beatWoundedWolf: false,
       talkedTranBa: false,
       talkedMacKiem: false,
-      herbsPicked: 0,
+      beatWolfKing: false,
+      petActive: false,
     },
-    targetPos: null,
   },
 
-  respawnTimers: {}, // key -> timestamp
+  pet: {
+    active: false,
+    x: 200,
+    y: 400,
+    dir: 'E',
+    animT: 0,
+    attackCd: 0,
+    guardCd: 0,
+    guardT: 0,
+  },
+
+  mobs: [],
+  projectiles: [],
+  vfxAnims: [],
+  floats: [],
+  afterimages: [],
+  dynamicLights: [],
+  respawnTimers: {},
+  logs: [],
   peers: new Map(),
   onlineCount: 1,
-  chat: [],
   ws: null,
   lastMoveSent: 0,
-
-  combat: null,
   breakthrough: null,
   keys: new Set(),
+  hooks: null,
 };
 
 const PROLOGUE_CARDS = [
@@ -103,25 +138,28 @@ const PROLOGUE_CARDS = [
   {
     step: 'Màn 2 / 4',
     title: 'Thân Xác Thiếu Niên Thợ Săn',
-    text: 'Khi mở mắt lại, mùi máu tanh và đất ẩm tràn ngập lồng ngực. Ký ức xa lạ ùa về: chủ thân xác này là một thiếu niên mồ côi sống bằng nghề săn bắn tại Thanh Khê Thôn, vừa bị Huyết Nhãn Yêu Lang tập kích gục ngã bên bìa Rừng Hắc Phong.',
+    text: 'Khi mở mắt lại, mùi máu tanh và sương đêm lạnh buốt tràn ngập lồng ngực. Ký ức xa lạ ùa về: chủ thân xác này là thiếu niên mồ côi ở Thanh Khê Thôn, vừa bị Yêu Lang tập kích bên bìa Rừng Hắc Phong.',
     sys: '',
   },
   {
     step: 'Màn 3 / 4',
     title: 'Hệ Thống Thiên Đạo Thức Tỉnh',
     text: 'Một khung sáng ngọc bích bất ngờ hiện lên giữa thức hải — hệt như giao diện trò chơi điện tử bạn từng quen thuộc ở kiếp trước!',
-    sys: '[ĐINH! KẾT NỐI LINH HỒN DỊ GIỚI THÀNH CÔNG]\nThân phận: Phàm Nhân · Thợ Săn Mồ Côi\nMở khóa: Đao Săn, Hỏa Phù sơ cấp, Hồi Khí Đan (×3) & 3 ô Kỹ Năng Tự Động Lượt 1–2–3.\nPhát hiện 1 Yêu Lang Bị Thương đang quay lại gần!',
+    sys: '[ĐINH! KẾT NỐI LINH HỒN DỊ GIỚI THÀNH CÔNG]\nThân phận: Phàm Nhân · Thợ Săn Mồ Côi\nMở khóa: Đao Săn Combo 3 đòn [J], Thân Pháp Né [K], 4 Chiêu Thức [1–4], Linh Đăng [F] & 3 ô Linh Văn Bị Động!',
   },
   {
     step: 'Màn 4 / 4',
-    title: 'Trận Chiến Sinh Tồn Đầu Tiên',
-    text: 'Tiếng gầm trầm đục vang lên sau tán thông đêm. Bạn nắm chặt thanh đao săn lạnh buốt — lần này, vận mệnh do chính tay bạn quyết định!',
-    sys: 'Nhắc nhở: Lượt 1 Hệ Thống sẽ tự kích hoạt [Chân Nguyên Hộ Thể] (có thể chỉnh lại trong mục Nhân Vật & Kỹ Năng).',
+    title: 'Sương Mù Rừng Đêm',
+    text: 'Tiếng gầm trầm đục vang lên phía trước ánh Linh Đăng leo lét. Nắm chặt thanh đao săn lạnh buốt — lần này, tự tay bạn quyết định vận mệnh!',
+    sys: 'Mẹo: Bấm [J] / Chuột trái chém combo · [K] / Chuột phải lướt né khi thấy vạch đỏ báo hiệu · [1–4] tung chiêu · [Q] uống đan · [F] đổi nón sáng.',
   },
 ];
 
-// ==================== DOM HELPERS ====================
 const $ = (id) => document.getElementById(id);
+
+function getStats() {
+  return calcStats(state.player);
+}
 
 function setScreen(name) {
   state.screen = name;
@@ -130,13 +168,13 @@ function setScreen(name) {
   });
 }
 
-let worldToastTimer = null;
+let toastTimer = null;
 function showWorldToast(msg) {
   const el = $('world-toast');
   el.textContent = msg;
   el.classList.remove('hidden');
-  clearTimeout(worldToastTimer);
-  worldToastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
 }
 
 function showInlineToast(id, msg, ok = false) {
@@ -148,8 +186,27 @@ function showInlineToast(id, msg, ok = false) {
   el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
 }
 
-function getStats() {
-  return calcStats(state.player);
+function addSystemLog(text, sender = null, realmName = null) {
+  state.logs.push({ text, sender, realmName, ts: Date.now() });
+  if (state.logs.length > 35) state.logs.shift();
+  const body = $('chat-body');
+  if (!body) return;
+  body.innerHTML = '';
+  for (const m of state.logs.slice(-20)) {
+    const div = document.createElement('div');
+    div.className = `chat-msg ${m.sender ? '' : 'sys'}`;
+    if (m.sender) {
+      const sp = document.createElement('span');
+      sp.className = 'c-sender';
+      sp.textContent = `${m.sender} (${m.realmName}): `;
+      div.appendChild(sp);
+      div.appendChild(document.createTextNode(m.text));
+    } else {
+      div.textContent = m.text;
+    }
+    body.appendChild(div);
+  }
+  body.scrollTop = body.scrollHeight;
 }
 
 function setReducedMotion(flag) {
@@ -157,192 +214,142 @@ function setReducedMotion(flag) {
   $('title-reduced-motion').checked = state.reducedMotion;
   $('btn-toggle-motion').textContent = state.reducedMotion ? '🌙' : '✨';
   titleVfx.setReducedMotion(state.reducedMotion);
-  worldVfx.setReducedMotion(state.reducedMotion);
-  combatVfx.setReducedMotion(state.reducedMotion);
   btVfx.setReducedMotion(state.reducedMotion);
 }
 
-// ==================== SPRITE DRAW ====================
-function drawCharacterSprite(ctx, avatarId, x, y, dir, moving, animT, scale = 1, meditating = false) {
-  const img = images[avatarId] || images.wuxia_blue;
-  const dw = 64 * scale;
-  const dh = 64 * scale;
-  const drawX = Math.round(x - dw / 2);
-  const footOffset = 52 * scale;
-  const bob = moving ? Math.round(Math.sin(animT * 10) * 1.5 * scale) : meditating ? Math.round(Math.sin(animT * 2.5) * 2 * scale) : 0;
-  const drawY = Math.round(y - footOffset + bob);
-
-  // Soft ground shadow
-  ctx.fillStyle = 'rgba(0,0,0,0.42)';
-  ctx.beginPath();
-  ctx.ellipse(x, y + 2, 16 * scale, 7 * scale, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  if (!img || !img.complete || img.naturalWidth === 0) {
-    ctx.fillStyle = '#3ec9a7';
-    ctx.fillRect(x - 10 * scale, y - 34 * scale, 20 * scale, 34 * scale);
-    return;
+// ==================== LOCAL SAVE / LOAD (OFFLINE-FIRST) ====================
+function saveProgress(silent = true) {
+  try {
+    const p = state.player;
+    const payload = {
+      v: 2,
+      savedAt: Date.now(),
+      player: {
+        name: p.name,
+        avatarId: p.avatarId,
+        realm: p.realm,
+        spiritRoot: p.spiritRoot,
+        tuVi: p.tuVi,
+        hp: Math.max(1, Math.round(p.hp)),
+        mp: Math.round(p.mp),
+        stamina: Math.round(p.stamina),
+        satiety: Math.round(p.satiety),
+        stones: p.stones,
+        zone: p.zone,
+        x: Math.round(p.x),
+        y: Math.round(p.y),
+        dir: p.dir,
+        linhVanSlots: [...p.linhVanSlots],
+        bag: { ...p.bag },
+        questIdx: p.questIdx,
+        flags: { ...p.flags },
+      },
+      lanternMode: state.lanternMode,
+      reducedMotion: state.reducedMotion,
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    if (!silent) showWorldToast('Đã lưu hành trình cục bộ!');
+  } catch {
+    if (!silent) showWorldToast('Không thể lưu dữ liệu trên trình duyệt này.');
   }
-
-  ctx.save();
-  ctx.imageSmoothingEnabled = false;
-  if (avatarId === 'wuxia_blue') {
-    const row = DIR_ROW[dir] ?? 0;
-    const col = moving ? Math.floor(animT * 9) % 8 : 0;
-    ctx.drawImage(img, col * 64, row * 64, 64, 64, drawX, drawY, dw, dh);
-  } else {
-    if (dir === 'W') {
-      ctx.translate(x, 0);
-      ctx.scale(-1, 1);
-      ctx.drawImage(img, -dw / 2, drawY, dw, dh);
-    } else {
-      ctx.drawImage(img, drawX, drawY, dw, dh);
-    }
-  }
-  ctx.restore();
 }
 
-function drawNpcSprite(ctx, npc, time) {
-  let key = 'npc_elder_tea';
-  if (npc.id === 'to_nuong') key = 'npc_herbalist_chat';
-  if (npc.id === 'mac_kiem') key = 'npc_scout_bow';
-  if (npc.id === 'tieu_hoang') key = 'pet_shiba';
-
-  const img = images[key];
-  ctx.fillStyle = 'rgba(0,0,0,0.42)';
-  ctx.beginPath();
-  ctx.ellipse(npc.x, npc.y + 2, 16, 7, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  if (img && img.complete && img.naturalWidth > 0) {
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-    if (npc.frames > 1) {
-      const col = Math.floor(time * 4) % npc.frames;
-      ctx.drawImage(img, col * 64, 0, 64, 64, Math.round(npc.x - 32), Math.round(npc.y - 52), 64, 64);
-    } else {
-      const hop = Math.round(Math.abs(Math.sin(time * 2.5)) * 2);
-      ctx.drawImage(img, Math.round(npc.x - 28), Math.round(npc.y - 48 - hop), 56, 56);
-    }
-    ctx.restore();
+function loadSaveRaw() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    return data && data.v === 2 && data.player ? data : null;
+  } catch {
+    return null;
   }
-
-  ctx.save();
-  ctx.font = 'bold 11px Georgia, serif';
-  ctx.textAlign = 'center';
-  ctx.fillStyle = 'rgba(7,17,26,0.75)';
-  ctx.fillRect(npc.x - 42, npc.y - 68, 84, 15);
-  ctx.fillStyle = '#ffe099';
-  ctx.fillText(npc.name, npc.x, npc.y - 57);
-  ctx.restore();
 }
 
-// ==================== VFX LAYERS ====================
-const titleVfx = new PixelVfxLayer(320, 180);
-titleVfx.spawn('fireflies', { x: 160, y: 170, fxLayer: 'front', tag: 'bg' });
-titleVfx.spawn('spiritFlame', { x: 64, y: 148, palette: 'goldBreakthrough', tag: 'lantern' });
+function applySave(data) {
+  const sp = data.player;
+  Object.assign(state.player, sp, {
+    action: 'idle',
+    actionT: 0,
+    iFrames: 0,
+    hitFlash: 0,
+    meditating: false,
+    bag: { ...state.player.bag, ...(sp.bag || {}) },
+    flags: { ...state.player.flags, ...(sp.flags || {}) },
+    linhVanSlots: Array.isArray(sp.linhVanSlots) ? sp.linhVanSlots.slice(0, 3) : state.player.linhVanSlots,
+  });
+  state.lanternMode = data.lanternMode === 'radial' ? 'radial' : 'cone';
+  setReducedMotion(Boolean(data.reducedMotion));
+  state.pet.active = Boolean(state.player.flags.petActive);
+}
 
-const worldVfx = new PixelVfxLayer(480, 320);
-const combatVfx = new PixelVfxLayer(480, 240);
-const btVfx = new PixelVfxLayer(420, 220);
+// ==================== UI ICON HYDRATION ====================
+const itemIconCache = {};
+function getItemIconUrlCached(iconId) {
+  if (!iconId) return '';
+  if (!itemIconCache[iconId]) itemIconCache[iconId] = getItemIconDataUrl(iconId) || '';
+  return itemIconCache[iconId];
+}
 
-// ==================== WEBSOCKET MULTIPLAYER ====================
-function connectWs() {
-  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const ws = new WebSocket(`${proto}//${location.host}/ws`);
-  state.ws = ws;
+function hydrateHotbarIcons() {
+  if (!assets.loaded) return;
+  const dodgeUrl = getSkillIconDataUrl('skill_dodge_dash');
+  if (dodgeUrl) $('icon-dodge').src = dodgeUrl;
+  const medUrl = getSkillIconDataUrl('skill_meditate');
+  if (medUrl) $('icon-meditate').src = medUrl;
+  const pillUrl = getItemIconUrlCached('hoi_huyet_dan');
+  if (pillUrl) $('icon-pill').src = pillUrl;
 
-  ws.addEventListener('open', () => {
-    if (state.screen === 'title') {
-      $('title-online-text').textContent = `Kênh Thanh Khê · Sẵn sàng kết nối`;
-    } else {
-      sendJoin();
+  ACTIVE_SKILLS.forEach((raw, idx) => {
+    const sk = resolveSkill(raw, state.player.realm);
+    const url = getSkillIconDataUrl(sk.iconId);
+    const imgEl = $(`icon-skill-${idx}`);
+    if (imgEl && url) imgEl.src = url;
+    const nmEl = $(`name-skill-${idx}`);
+    if (nmEl) {
+      const short = sk.name.split(' ').slice(-2).join(' ');
+      nmEl.textContent = short;
+      $(`slot-skill-${idx}`).title = `${sk.name} (${sk.cost} LL · hồi ${sk.cd}s) — ${sk.desc}`;
     }
   });
-
-  ws.addEventListener('message', (ev) => {
-    let msg;
-    try {
-      msg = JSON.parse(ev.data);
-    } catch {
-      return;
-    }
-    if (msg.type === 'welcome') {
-      state.player.id = msg.id;
-      state.onlineCount = msg.online;
-      state.peers.clear();
-      for (const p of msg.peers || []) state.peers.set(p.id, p);
-      state.chat = msg.chat || [];
-      renderChat();
-      updateHud();
-    } else if (msg.type === 'online') {
-      state.onlineCount = msg.count;
-      $('title-online-text').textContent = `Kênh Thanh Khê · ${msg.count} đang online`;
-      $('hud-online').textContent = `👥 ${msg.count}`;
-    } else if (msg.type === 'zone_snapshot') {
-      state.peers.clear();
-      for (const p of msg.peers || []) state.peers.set(p.id, p);
-    } else if (msg.type === 'peer_join' || msg.type === 'peer_move') {
-      if (msg.peer && msg.peer.id !== state.player.id && msg.peer.zone === state.player.zone) {
-        state.peers.set(msg.peer.id, msg.peer);
-      }
-    } else if (msg.type === 'peer_leave') {
-      state.peers.delete(msg.id);
-    } else if (msg.type === 'chat') {
-      state.chat.push(msg.msg);
-      if (state.chat.length > 40) state.chat.shift();
-      renderChat();
-    }
-  });
-
-  ws.addEventListener('close', () => {
-    setTimeout(() => {
-      if (state.ws === ws) connectWs();
-    }, 3000);
-  });
-}
-
-function sendWs(payload) {
-  if (state.ws && state.ws.readyState === WebSocket.OPEN) {
-    state.ws.send(JSON.stringify(payload));
-  }
-}
-
-function sendJoin() {
-  const st = getStats();
-  sendWs({
-    type: 'join',
-    name: state.player.name,
-    avatarId: state.player.avatarId,
-    zone: state.player.zone,
-    x: state.player.x,
-    y: state.player.y,
-    realm: state.player.realm,
-    lc: calcCombatPower(st),
-  });
-}
-
-function renderChat() {
-  const body = $('chat-body');
-  body.innerHTML = '';
-  for (const m of state.chat.slice(-24)) {
-    const div = document.createElement('div');
-    div.className = `chat-msg ${m.system ? 'sys' : ''}`;
-    if (m.system) {
-      div.textContent = m.text;
-    } else {
-      const sp = document.createElement('span');
-      sp.className = 'c-sender';
-      sp.textContent = `${m.sender} (${m.realmName}): `;
-      div.appendChild(sp);
-      div.appendChild(document.createTextNode(m.text));
-    }
-    body.appendChild(div);
-  }
-  body.scrollTop = body.scrollHeight;
 }
 
 // ==================== TITLE SCREEN ====================
+function drawTitlePreview(pc) {
+  const pctx = pc.getContext('2d');
+  pctx.clearRect(0, 0, pc.width, pc.height);
+  const av = AVATARS[state.preview.avatarIdx];
+  const dir = state.preview.dirs[state.preview.dirIdx];
+  const img = assets.images[av.id === 'wuxia_blue' ? 'hero_walk_4dir' : av.id];
+  const scale = state.preview.zoomed ? 1.85 : 1.4;
+  const dw = 64 * scale;
+  const dh = 64 * scale;
+  const cx = pc.width / 2;
+  const fy = pc.height - 12;
+
+  pctx.fillStyle = 'rgba(0,0,0,0.45)';
+  pctx.beginPath();
+  pctx.ellipse(cx, fy + 2, 16 * scale, 6 * scale, 0, 0, Math.PI * 2);
+  pctx.fill();
+
+  if (!img || !img.complete || img.naturalWidth === 0) return;
+  pctx.save();
+  pctx.imageSmoothingEnabled = false;
+  if (av.id === 'wuxia_blue') {
+    const row = DIR_ROW[dir] ?? 0;
+    const col = state.preview.walking ? Math.floor(state.preview.animT * 9) % 8 : 0;
+    pctx.drawImage(img, col * 64, row * 64, 64, 64, Math.round(cx - dw / 2), Math.round(fy - 51 * scale), dw, dh);
+  } else {
+    if (dir === 'W') {
+      pctx.translate(cx, 0);
+      pctx.scale(-1, 1);
+      pctx.drawImage(img, -dw / 2, Math.round(fy - 51 * scale), dw, dh);
+    } else {
+      pctx.drawImage(img, Math.round(cx - dw / 2), Math.round(fy - 51 * scale), dw, dh);
+    }
+  }
+  pctx.restore();
+}
+
 function initTitle() {
   const tabs = $('avatar-tabs');
   tabs.innerHTML = '';
@@ -360,7 +367,6 @@ function initTitle() {
     tabs.appendChild(b);
   });
 
-  const dirs = ['S', 'E', 'N', 'W'];
   $('btn-rot-left').onclick = () => {
     state.preview.dirIdx = (state.preview.dirIdx + 3) % 4;
   };
@@ -380,54 +386,84 @@ function initTitle() {
   $('title-reduced-motion').onchange = (e) => setReducedMotion(e.target.checked);
   $('btn-toggle-motion').onclick = () => setReducedMotion(!state.reducedMotion);
 
-  const preparePlayer = (skipToVillage) => {
+  const saved = loadSaveRaw();
+  if (saved) {
+    const btn = $('btn-continue-save');
+    btn.textContent = `Tiếp Tục · ${saved.player.name} (${(REALMS[saved.player.realm] || REALMS[0]).name})`;
+    btn.classList.remove('hidden');
+    btn.onclick = () => {
+      applySave(saved);
+      hydrateHotbarIcons();
+      enterWorld(state.player.zone, state.player.x, state.player.y);
+      addSystemLog(`Đã tiếp tục hành trình của [${state.player.name}].`);
+      showWorldToast(`Chào mừng trở lại, ${state.player.name}!`);
+    };
+  }
+
+  const prepareNewPlayer = (skipToVillage) => {
     const raw = $('player-name-input').value.trim();
     if (raw.length > 0 && raw.length < 2) {
       showInlineToast('title-error', 'Đạo hiệu cần từ 2 đến 14 ký tự.');
       return false;
     }
     const av = AVATARS[state.preview.avatarIdx];
-    state.player.name = raw || 'Lâm Phong';
-    state.player.avatarId = av.id;
+    Object.assign(state.player, {
+      name: raw || 'Lâm Phong',
+      avatarId: av.id,
+      realm: 0,
+      spiritRoot: null,
+      tuVi: 0,
+      satiety: 100,
+      stones: 12,
+      linhVanSlots: ['auto_shield', 'counter_qi', 'combo_surge'],
+      bag: { healing_pill: 3, tu_vi_pill: 0, wolf_meat: 1, boar_hide: 0, herb: 0, jade_shard: 0, boss_soul: 0 },
+      questIdx: skipToVillage ? 1 : 0,
+      flags: {
+        beatWoundedWolf: skipToVillage,
+        talkedTranBa: false,
+        talkedMacKiem: false,
+        beatWolfKing: false,
+        petActive: false,
+      },
+      action: 'idle',
+      actionT: 0,
+      iFrames: 0,
+      hitFlash: 0,
+      meditating: false,
+    });
     const st = getStats();
     state.player.hp = st.maxHp;
     state.player.mp = st.maxMp;
-    state.player.zone = skipToVillage ? 'village' : 'forest';
-    state.player.x = skipToVillage ? 480 : 245;
-    state.player.y = skipToVillage ? 410 : 340;
-    if (skipToVillage) {
-      state.player.flags.beatWoundedWolf = true;
-      state.player.questIdx = 1;
-    }
-    sendJoin();
+    state.player.stamina = st.maxStamina;
+    state.respawnTimers = {};
+    state.skillCds = {};
+    state.linhVanIcd = {};
+    state.shield = 0;
+    state.shieldT = 0;
     return true;
   };
 
   $('btn-start-story').onclick = () => {
-    if (!preparePlayer(false)) return;
+    if (!prepareNewPlayer(false)) return;
     state.prologueStep = 0;
     renderPrologue();
     setScreen('prologue');
   };
 
   $('btn-skip-village').onclick = () => {
-    if (!preparePlayer(true)) return;
-    enterWorld('village', 480, 410);
-    showWorldToast('Chào mừng đến Thanh Khê Thôn! Tới Tụ Linh Thạch để Tu Luyện.');
+    if (!prepareNewPlayer(true)) return;
+    hydrateHotbarIcons();
+    enterWorld('village', 512, 412);
+    addSystemLog('Đã tiến vào Thanh Khê Thôn. Tới Trận Pháp Tụ Linh giữa làng để bế quan!');
+    showWorldToast('Chào mừng đến Thanh Khê Thôn!');
   };
 
-  // Fetch initial online count
-  fetch('/api/health')
-    .then((r) => r.json())
-    .then((d) => {
-      $('title-online-text').textContent = `Kênh Thanh Khê · ${d.online || 0} đang online`;
-    })
-    .catch(() => {
-      $('title-online-text').textContent = 'Kênh Thanh Khê · Chế độ chờ';
-    });
-
-  // Ensure dirs array is referenced cleanly
-  state.preview.dirs = dirs;
+  if (ONLINE_MODE) {
+    $('title-online-text').textContent = 'Chế độ Online thử nghiệm · Đang kết nối...';
+    $('hud-online').classList.remove('hidden');
+    $('chat-form').classList.remove('hidden');
+    $('log-header-title').textContent = 'Truyền Âm Thế Giới';
+  }
 }
 
 // ==================== PROLOGUE ====================
@@ -444,60 +480,77 @@ function renderPrologue() {
     sys.classList.add('hidden');
   }
   $('btn-prologue-next').textContent =
-    state.prologueStep === PROLOGUE_CARDS.length - 1 ? 'Nghênh Chiến Yêu Lang!' : 'Tiếp tục';
+    state.prologueStep === PROLOGUE_CARDS.length - 1 ? 'Cầm Đao Nghênh Chiến!' : 'Tiếp tục';
 }
 
 function initPrologue() {
-  $('btn-prologue-skip').onclick = () => {
-    enterWorld('forest', 245, 340);
-    startCombat('wounded_wolf', 'prologue_wolf');
+  const goForest = () => {
+    hydrateHotbarIcons();
+    enterWorld('forest', 208, 384);
+    state.player.aimAngle = 0;
+    state.player.dir = 'E';
+    addSystemLog('[Hệ Thống] Phát hiện Yêu Lang Bị Thương phía trước! Nhấn [J] / Chuột trái chém, [K] né vạch đỏ.');
+    showWorldToast('Yêu Lang Bị Thương ở ngay phía trước! [J] Chém · [K] Né');
   };
+  $('btn-prologue-skip').onclick = goForest;
   $('btn-prologue-next').onclick = () => {
     if (state.prologueStep < PROLOGUE_CARDS.length - 1) {
       state.prologueStep++;
       renderPrologue();
     } else {
-      enterWorld('forest', 245, 340);
-      startCombat('wounded_wolf', 'prologue_wolf');
+      goForest();
     }
   };
 }
 
 // ==================== WORLD & HUD ====================
 function enterWorld(zoneId, x, y) {
+  const zoneMap = getZoneMap(zoneId);
   state.player.zone = zoneId;
-  state.player.x = x;
-  state.player.y = y;
+  state.player.x = Math.max(40, Math.min(zoneMap.width - 40, x));
+  state.player.y = Math.max(48, Math.min(zoneMap.height - 40, y));
   state.player.meditating = false;
-  state.player.targetPos = null;
+  state.player.action = 'idle';
+  state.projectiles = [];
+  state.vfxAnims = [];
+  state.floats = [];
+  state.afterimages = [];
+  state.dynamicLights = [];
+  state.pet.x = state.player.x - 24;
+  state.pet.y = state.player.y + 8;
+  state.pet.active = Boolean(state.player.flags.petActive);
+  spawnZoneMobs(state, zoneId);
+  renderer.resetCamera(state.player);
   setScreen('world');
-  worldVfx.clear();
-  if (ZONES[zoneId].ambient === 'rain') {
-    worldVfx.spawn('rain', { x: 240, y: 310, fxLayer: 'front', tag: 'ambient' });
-  } else {
-    worldVfx.spawn('fireflies', { x: 240, y: 310, fxLayer: 'front', tag: 'ambient' });
-  }
+  hydrateHotbarIcons();
   updateHud();
-  sendWs({ type: 'zone', zone: zoneId, x, y });
+  saveProgress(true);
+  if (ONLINE_MODE && state.ws) {
+    state.ws.send(JSON.stringify({ type: 'zone', zone: zoneId, x: state.player.x, y: state.player.y }));
+  }
 }
 
 function updateQuestProgress() {
   const p = state.player;
   if (p.questIdx === 0 && p.flags.beatWoundedWolf) {
     p.questIdx = 1;
-    showWorldToast('Hoàn thành Hồi 1! Hãy trở về Thanh Khê Thôn.');
+    addSystemLog('Hoàn thành Hồi 1! Hãy qua cổng Tây về Thanh Khê Thôn.');
+    showWorldToast('Hoàn thành Hồi 1! Quay về Thanh Khê Thôn.');
   }
   if (p.questIdx === 1 && p.flags.talkedTranBa && p.flags.talkedMacKiem) {
     p.questIdx = 2;
-    showWorldToast('Hoàn thành Hồi 2! Ra Rừng Hắc Phong thu thảo dược & Ngọc Giản.');
+    addSystemLog('Hoàn thành Hồi 2! Ra Rừng Hắc Phong thu 2 Thanh Tâm Thảo & 1 Ngọc Giản.');
+    showWorldToast('Hoàn thành Hồi 2! Ra Rừng Hắc Phong săn yêu thú.');
   }
   if (p.questIdx === 2 && (p.bag.herb || 0) >= 2 && (p.bag.jade_shard || 0) >= 1) {
     p.questIdx = 3;
     p.tuVi = Math.min(getStats().tuViMax, p.tuVi + 30);
-    showWorldToast('Ngọc Giản cộng hưởng (+30 Tu Vi)! Tới Tụ Linh Thạch để đột phá.');
+    addSystemLog('Ngọc Giản cộng hưởng (+30 Tu Vi)! Tới Trận Pháp Tụ Linh đột phá.');
+    showWorldToast('Ngọc Giản cộng hưởng (+30 Tu Vi)! Đột phá lên Luyện Khí.');
   }
   if (p.questIdx === 3 && p.realm >= 1) {
     p.questIdx = 4;
+    addSystemLog('Hoàn thành Hồi 4! Đã mở khóa Cửu Tiêu Lôi Quyết [4] — khiêu chiến Lang Vương!');
   }
 }
 
@@ -508,9 +561,11 @@ function updateHud() {
   const lc = calcCombatPower(st);
 
   $('hud-name').textContent = p.name;
-  $('hud-realm').textContent = st.realmName + (p.spiritRoot ? ` · ${SPIRIT_ROOTS.find((r) => r.id === p.spiritRoot)?.name.split(' ')[0]}` : '');
+  const rootName = p.spiritRoot ? SPIRIT_ROOTS.find((r) => r.id === p.spiritRoot)?.name.split(' ')[0] : '';
+  $('hud-realm').textContent = st.realmName + (rootName ? ` · ${rootName}` : '');
   $('hud-lc').textContent = `LC ${lc}`;
   $('hud-zone').textContent = ZONES[p.zone].name;
+  $('hud-time').textContent = p.zone === 'forest' ? 'Đêm Sương' : 'Đêm Làng Ấm';
   $('hud-stones').textContent = `💎 ${p.stones} LT`;
   $('hud-online').textContent = `👥 ${state.onlineCount}`;
 
@@ -518,15 +573,58 @@ function updateHud() {
   $('txt-hp').textContent = `${Math.round(p.hp)}/${st.maxHp}`;
   $('bar-mp').style.width = `${Math.max(0, Math.min(100, (p.mp / st.maxMp) * 100))}%`;
   $('txt-mp').textContent = `${Math.round(p.mp)}/${st.maxMp}`;
+  $('bar-stamina').style.width = `${Math.max(0, Math.min(100, (p.stamina / st.maxStamina) * 100))}%`;
+  $('txt-stamina').textContent = `${Math.round(p.stamina)}`;
   $('bar-tuvi').style.width = `${Math.max(0, Math.min(100, (p.tuVi / st.tuViMax) * 100))}%`;
   $('txt-tuvi').textContent = `${Math.round(p.tuVi)}/${st.tuViMax}`;
   $('bar-food').style.width = `${Math.max(0, Math.min(100, p.satiety))}%`;
   $('txt-food').textContent = `${Math.round(p.satiety)}`;
 
+  const buffs = [];
+  if (state.shield > 0) buffs.push(`Khiên ${Math.round(state.shield)} (${state.shieldT.toFixed(1)}s)`);
+  if (state.atkBuffT > 0) buffs.push(`+18% Công (${state.atkBuffT.toFixed(1)}s)`);
+  if (state.pet.active) buffs.push(state.pet.guardT > 0 ? 'Tiểu Hoàng Hộ Chủ!' : 'Tiểu Hoàng theo cùng');
+  $('hud-buffs').textContent = buffs.join(' · ');
+
   const canBt = p.tuVi >= st.tuViMax && p.realm < REALMS.length - 1;
   $('btn-breakthrough').classList.toggle('hidden', !canBt);
   $('btn-quick-zone').textContent = p.zone === 'village' ? 'Ra Rừng Hắc Phong' : 'Về Thanh Khê Thôn';
+  $('name-lantern').textContent = state.lanternMode === 'cone' ? 'Nón sáng' : 'Tỏa tròn';
+  $('qty-pill').textContent = String(p.bag.healing_pill || 0);
 
+  // Action bar cooldown overlays
+  const setCd = (id, val, slotId) => {
+    const el = $(id);
+    const slot = slotId ? $(slotId) : null;
+    if (val > 0.05) {
+      el.textContent = val >= 1 ? val.toFixed(0) : val.toFixed(1);
+      el.classList.remove('hidden');
+      if (slot) slot.classList.add('on-cd');
+    } else {
+      el.classList.add('hidden');
+      if (slot) slot.classList.remove('on-cd');
+    }
+  };
+  setCd('cd-dodge', state.dodgeCd, 'slot-dodge');
+  setCd('cd-pill', state.pillCd, 'slot-pill');
+  ACTIVE_SKILLS.forEach((raw, idx) => {
+    const sk = resolveSkill(raw, p.realm);
+    setCd(`cd-skill-${idx}`, state.skillCds[sk.id] || 0, `slot-skill-${idx}`);
+  });
+  $('slot-meditate').classList.toggle('active-glow', p.meditating);
+
+  // Boss HP bar when near Boss
+  const boss = state.mobs.find((m) => m.isBoss && m.state !== 'dead');
+  const showBoss = boss && Math.hypot(boss.x - p.x, boss.y - p.y) < 320;
+  $('boss-hud').classList.toggle('hidden', !showBoss);
+  if (showBoss) {
+    $('boss-name').textContent = boss.name;
+    $('boss-phase').textContent = boss.phase2Done ? 'Pha 2 · Gọi Đàn!' : `Yêu Vương · LC ${boss.lc}`;
+    $('boss-hp-fill').style.width = `${Math.max(0, (boss.hp / boss.maxHp) * 100)}%`;
+    $('boss-hp-txt').textContent = `${Math.ceil(boss.hp)} / ${boss.maxHp}`;
+  }
+
+  // Quest panel
   const q = QUESTS[Math.min(p.questIdx, QUESTS.length - 1)];
   $('quest-title').textContent = q.title;
   $('quest-desc').textContent = q.desc;
@@ -539,76 +637,99 @@ function updateHud() {
   $('quest-hint').textContent = q.hint + extra;
 }
 
+// ==================== INTERACTIONS ====================
 function getNearbyInteractable() {
   const p = state.player;
-  const zone = ZONES[p.zone];
+  const zoneCfg = ZONES[p.zone];
+  const zoneMap = getZoneMap(p.zone);
   const dist = (ax, ay) => Math.hypot(p.x - ax, p.y - ay);
 
-  if (dist(zone.portal.x, zone.portal.y) < 58) {
-    return { kind: 'portal', label: zone.portal.label, data: zone.portal };
+  if (dist(zoneCfg.portal.x, zoneCfg.portal.y) < 52) {
+    return { kind: 'portal', x: zoneCfg.portal.x, y: zoneCfg.portal.y, yOff: 30, label: zoneCfg.portal.label, data: zoneCfg.portal };
   }
-  for (const npc of zone.npcs) {
-    if (dist(npc.x, npc.y) < 64) {
-      return { kind: 'npc', label: `Nói chuyện: ${npc.name}`, data: npc };
+  for (const npc of zoneMap.npcs) {
+    if (npc.id === 'tieu_hoang' && p.flags.petActive) continue;
+    if (dist(npc.x, npc.y) < 58) {
+      return { kind: 'npc', x: npc.x, y: npc.y, yOff: 62, label: `Nói chuyện: ${npc.name}`, data: npc };
     }
   }
-  for (const herb of zone.herbs) {
-    const key = `herb_${herb.id}`;
-    if ((state.respawnTimers[key] || 0) <= Date.now() && dist(herb.x, herb.y) < 52) {
-      return { kind: 'herb', label: `Hái ${herb.name}`, data: herb };
+  for (const ch of zoneMap.chests) {
+    if (!p.flags[`opened_${ch.id}`] && dist(ch.x, ch.y) < 46) {
+      return { kind: 'chest', x: ch.x, y: ch.y, yOff: 30, label: `Mở ${ch.name}`, data: ch };
     }
   }
-  for (const sp of zone.spawns) {
-    if ((state.respawnTimers[sp.id] || 0) <= Date.now() && dist(sp.x, sp.y) < 66) {
-      const e = ENEMIES[sp.enemyId];
-      return { kind: 'enemy', label: `Giao chiến: ${e.name} (LC ${e.lc})`, data: { spawn: sp, enemy: e } };
+  for (const h of zoneMap.herbs) {
+    if ((state.respawnTimers[`herb_${h.id}`] || 0) <= Date.now() && dist(h.x, h.y) < 44) {
+      return { kind: 'herb', x: h.x, y: h.y, yOff: 26, label: `Hái ${h.name}`, data: h };
     }
   }
-  if (zone.meditateSpot && dist(zone.meditateSpot.x, zone.meditateSpot.y) < zone.meditateSpot.r) {
-    return { kind: 'meditate', label: p.meditating ? 'Dừng bế quan' : 'Tu Luyện tại Tụ Linh Thạch' };
+  if (zoneCfg.meditateSpot && dist(zoneCfg.meditateSpot.x, zoneCfg.meditateSpot.y) < zoneCfg.meditateSpot.r) {
+    return {
+      kind: 'meditate',
+      x: zoneCfg.meditateSpot.x,
+      y: zoneCfg.meditateSpot.y,
+      yOff: 36,
+      label: p.meditating ? 'Dừng bế quan' : 'Tọa Thiền tụ khí (x2)',
+    };
   }
   return null;
 }
 
 function triggerInteract(it) {
   if (!it) return;
+  const p = state.player;
   if (it.kind === 'portal') {
     enterWorld(it.data.target, it.data.tx, it.data.ty);
   } else if (it.kind === 'npc') {
     openNpcModal(it.data);
-  } else if (it.kind === 'herb') {
-    state.player.bag.herb = (state.player.bag.herb || 0) + 1;
-    state.respawnTimers[`herb_${it.data.id}`] = Date.now() + 18000;
-    worldVfx.spawn('lootBeam', {
-      x: (it.data.x / WORLD_W) * 480,
-      y: (it.data.y / WORLD_H) * 320,
-      palette: 'woodHeal',
-    });
-    showWorldToast(`Thu hoạch +1 ${it.data.name}!`);
+  } else if (it.kind === 'chest') {
+    const ch = it.data;
+    p.flags[`opened_${ch.id}`] = true;
+    const got = [];
+    if (ch.stones) {
+      p.stones += ch.stones;
+      got.push(`+${ch.stones} LT`);
+    }
+    if (ch.healingPill) {
+      p.bag.healing_pill = (p.bag.healing_pill || 0) + ch.healingPill;
+      got.push(`+${ch.healingPill} Hồi Huyết Đan`);
+    }
+    if (ch.tuViPill) {
+      p.bag.tu_vi_pill = (p.bag.tu_vi_pill || 0) + ch.tuViPill;
+      got.push(`+${ch.tuViPill} Tụ Khí Đan`);
+    }
+    if (ch.jadeShard) {
+      p.bag.jade_shard = (p.bag.jade_shard || 0) + ch.jadeShard;
+      got.push(`+${ch.jadeShard} Ngọc Giản`);
+    }
+    spawnVfxAnim(state, 'hit_spark', ch.x, ch.y - 10, { scale: 0.45, additive: true, fps: 40 });
+    addSystemLog(`Mở ${ch.name}! Nhận ${got.join(' · ')}`);
+    showWorldToast(`Mở ${ch.name}: ${got.join(' · ')}`);
+    saveProgress(true);
     updateHud();
-  } else if (it.kind === 'enemy') {
-    openRiskGateModal(it.data.enemy, it.data.spawn.id);
+  } else if (it.kind === 'herb') {
+    p.bag.herb = (p.bag.herb || 0) + 1;
+    state.respawnTimers[`herb_${it.data.id}`] = Date.now() + 18000;
+    spawnVfxAnim(state, 'hit_spark', it.data.x, it.data.y - 8, { scale: 0.35, additive: true, fps: 45 });
+    addSystemLog(`Thu hoạch +1 ${it.data.name}.`);
+    showWorldToast(`+1 ${it.data.name}!`);
+    saveProgress(true);
+    updateHud();
   } else if (it.kind === 'meditate') {
     toggleMeditate();
   }
 }
 
 function toggleMeditate() {
-  state.player.meditating = !state.player.meditating;
-  state.player.moving = false;
-  state.player.targetPos = null;
-  if (state.player.meditating) {
-    const onStone =
-      state.player.zone === 'village' &&
-      Math.hypot(state.player.x - 480, state.player.y - 308) < 90;
-    showWorldToast(onStone ? 'Đang bế quan tại Tụ Linh Thạch (tụ khí x2)!' : 'Đang vận công bế quan tụ khí...');
+  const p = state.player;
+  if (p.action === 'dead') return;
+  p.meditating = !p.meditating;
+  if (p.meditating) {
+    const spot = ZONES[p.zone]?.meditateSpot;
+    const onArray = spot && Math.hypot(p.x - spot.x, p.y - spot.y) < spot.r + 16;
+    showWorldToast(onArray ? 'Bế quan trên Trận Pháp Tụ Linh (tụ khí x2)!' : 'Đang vận công bế quan...');
   }
-  sendWs({
-    type: 'status',
-    realm: state.player.realm,
-    meditating: state.player.meditating,
-    lc: calcCombatPower(getStats()),
-  });
+  updateHud();
 }
 
 // ==================== MODALS ====================
@@ -622,7 +743,7 @@ function openPanel(title, htmlBuilder) {
 }
 
 function openSkillsModal() {
-  openPanel('Nhân Vật · Kỹ Năng & Tự Động L1–L3', (body) => {
+  openPanel('Nhân Vật · Kỹ Năng & Linh Văn', (body) => {
     const p = state.player;
     const st = getStats();
     const lc = calcCombatPower(st);
@@ -631,52 +752,80 @@ function openSkillsModal() {
     statBox.className = 'section-box';
     statBox.innerHTML = `
       <h4>Chỉ số hiện tại — ${st.realmName} (Lực chiến: ${lc})</h4>
-      <div>Sinh lực: <b>${st.maxHp}</b> · Linh lực: <b>${st.maxMp}</b> · Công: <b>${st.atk}</b> · Thủ: <b>${st.def}</b> · Tốc: <b>${st.spd}</b> · Bạo kích: <b>${st.crit}%</b></div>
-      <div style="color:#98adbf;font-size:12px;margin-top:4px;">Linh căn: <b style="color:#ffe099">${p.spiritRoot ? SPIRIT_ROOTS.find((r) => r.id === p.spiritRoot).name : 'Chưa khai mở (Đột phá Luyện Khí)'}</b></div>
+      <div>SL: <b>${st.maxHp}</b> · LL: <b>${st.maxMp}</b> · TL: <b>${st.maxStamina}</b> · Công: <b>${st.atk}</b> · Thủ: <b>${st.def}</b> · Tốc: <b>${st.spd}</b> · Bạo kích: <b>${st.crit}%</b></div>
+      <div style="color:#98adbf;font-size:12px;margin-top:4px;">Linh căn: <b style="color:#ffe099">${p.spiritRoot ? SPIRIT_ROOTS.find((r) => r.id === p.spiritRoot).name : 'Chưa khai mở (Đột phá Luyện Khí)'}</b> · Linh thú: <b style="color:#7ef9c8">${p.flags.petActive ? 'Tiểu Hoàng đang Hộ Chủ' : 'Chưa gọi (gặp Tiểu Hoàng tại làng)'}</b></div>
     `;
     body.appendChild(statBox);
 
-    const autoBox = document.createElement('div');
-    autoBox.className = 'section-box';
-    autoBox.innerHTML = `<h4>Kỹ Năng Tự Động Đầu Trận (Học từ Phong Vân Truyền Kỳ)</h4><p style="font-size:12px;color:#98adbf;margin-bottom:8px;">Tự động thi triển theo đúng thứ tự khi bắt đầu Lượt 1 → 2 → 3 trong trận đấu.</p>`;
+    const lvBox = document.createElement('div');
+    lvBox.className = 'section-box';
+    lvBox.innerHTML = `<h4>3 Ô Linh Văn Bị Động (kích hoạt tự động có hồi chiêu)</h4><p style="font-size:12px;color:#98adbf;margin-bottom:8px;">Chuyển thể từ cơ chế ô tự động Phong Vân sang đánh tay thời gian thực.</p>`;
     [0, 1, 2].forEach((slotIdx) => {
       const row = document.createElement('div');
       row.className = 'auto-slot-row';
       const lbl = document.createElement('span');
-      lbl.textContent = `Lượt ${slotIdx + 1}:`;
+      lbl.textContent = `Ô ${slotIdx + 1}:`;
       const sel = document.createElement('select');
-      AUTO_SKILLS.forEach((sk) => {
+      LINH_VAN_PASSIVES.forEach((lv) => {
         const opt = document.createElement('option');
-        opt.value = sk.id;
-        opt.textContent = `${sk.name} — ${sk.desc}`;
-        if (p.autoSlots[slotIdx] === sk.id) opt.selected = true;
+        opt.value = lv.id;
+        opt.textContent = `${lv.name} — ${lv.desc}`;
+        if (p.linhVanSlots[slotIdx] === lv.id) opt.selected = true;
         sel.appendChild(opt);
       });
       sel.onchange = () => {
-        p.autoSlots[slotIdx] = sel.value;
-        showInlineToast('panel-toast', `Đã cập nhật kỹ năng Tự Động Lượt ${slotIdx + 1}!`, true);
+        p.linhVanSlots[slotIdx] = sel.value;
+        saveProgress(true);
+        showInlineToast('panel-toast', `Đã gắn Linh Văn ô ${slotIdx + 1}!`, true);
       };
       row.appendChild(lbl);
       row.appendChild(sel);
-      autoBox.appendChild(row);
+      lvBox.appendChild(row);
     });
-    body.appendChild(autoBox);
+    body.appendChild(lvBox);
 
     const actBox = document.createElement('div');
     actBox.className = 'section-box';
-    actBox.innerHTML = '<h4>Chiêu Thức Chủ Động</h4>';
+    actBox.innerHTML = '<h4>Đao Pháp Combo [J / Chuột trái] &amp; 4 Chiêu Chủ Động [1–4]</h4>';
     const grid = document.createElement('div');
     grid.className = 'skill-list-grid';
-    ACTIVE_SKILLS.forEach((sk) => {
-      const unlocked = p.realm >= sk.unlockRealm;
+    COMBO_HITS.forEach((h) => {
       const card = document.createElement('div');
       card.className = 'item-card';
-      card.style.opacity = unlocked ? '1' : '0.5';
-      card.innerHTML = `<strong>${sk.name}</strong><small>${sk.tag} · ${sk.cost} LL · Hồi ${sk.cd} lượt</small><small>${unlocked ? sk.desc : 'Mở khóa ở Luyện Khí Tầng 1'}</small>`;
+      card.innerHTML = `<strong>[J] ${h.label}</strong><small>${Math.round(h.mult * 100)}% Công · ${h.staminaCost} TL</small><small>Cung ${h.arcDeg}° tầm ${h.range}px</small>`;
+      grid.appendChild(card);
+    });
+    ACTIVE_SKILLS.forEach((raw) => {
+      const sk = resolveSkill(raw, p.realm);
+      const card = document.createElement('div');
+      card.className = 'item-card';
+      const iconUrl = getSkillIconDataUrl(sk.iconId);
+      card.innerHTML = `
+        <div class="item-card-row">
+          ${iconUrl ? `<img class="item-icon-px" src="${iconUrl}" alt="${sk.name}" />` : ''}
+          <div><strong>[${sk.hotkey}] ${sk.name}</strong><small style="display:block">${sk.cost} LL · Hồi ${sk.cd}s</small></div>
+        </div>
+        <small>${sk.desc}</small>
+      `;
       grid.appendChild(card);
     });
     actBox.appendChild(grid);
     body.appendChild(actBox);
+
+    const resetRow = document.createElement('div');
+    resetRow.style.display = 'flex';
+    resetRow.style.justifyContent = 'flex-end';
+    resetRow.style.gap = '8px';
+    const rBtn = document.createElement('button');
+    rBtn.type = 'button';
+    rBtn.className = 'btn-chip danger';
+    rBtn.textContent = 'Xóa bản lưu cục bộ';
+    rBtn.onclick = () => {
+      localStorage.removeItem(SAVE_KEY);
+      showInlineToast('panel-toast', 'Đã xóa dữ liệu lưu. Tải lại trang để chơi mới.', true);
+    };
+    resetRow.appendChild(rBtn);
+    body.appendChild(resetRow);
   });
 }
 
@@ -689,7 +838,14 @@ function openBagModal() {
       const qty = p.bag[item.id] || 0;
       const card = document.createElement('div');
       card.className = 'item-card';
-      card.innerHTML = `<strong style="color:${item.color}">${item.name} ×${qty}</strong><small>${item.desc}</small>`;
+      const ic = getItemIconUrlCached(item.iconId);
+      card.innerHTML = `
+        <div class="item-card-row">
+          ${ic ? `<img class="item-icon-px" src="${ic}" alt="${item.name}" />` : ''}
+          <div><strong style="color:${item.color}">${item.name} ×${qty}</strong></div>
+        </div>
+        <small>${item.desc}</small>
+      `;
       if (qty > 0 && ['pill', 'tuvi', 'food'].includes(item.kind)) {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -704,9 +860,10 @@ function openBagModal() {
             p.tuVi = Math.min(st.tuViMax, p.tuVi + item.tuVi);
           } else if (item.kind === 'food') {
             p.satiety = Math.min(100, p.satiety + item.satiety);
-            p.hp = Math.min(st.maxHp, p.hp + 20);
+            p.hp = Math.min(st.maxHp, p.hp + 24);
           }
           p.bag[item.id]--;
+          saveProgress(true);
           updateHud();
           openBagModal();
           showInlineToast('panel-toast', `Đã dùng 1 ${item.name}!`, true);
@@ -730,63 +887,96 @@ function openNpcModal(npc) {
     btns.style.gap = '8px';
 
     if (npc.id === 'tran_ba') {
-      box.innerHTML = `<p>Lão nhấp chén trà nóng: "Mày còn sống trở về là phúc lớn rồi! Dạo này yêu lang quanh bìa rừng bỗng nổi điên khác thường. Ta có chút Hồi Khí Đan phòng thân cho mày đây."</p>`;
+      box.innerHTML = `<p>Lão nhấp chén trà nóng: "Mày còn sống trở về là phúc lớn rồi! Yêu lang và heo rừng gần đây hung hãn lạ thường. Ta có chút Hồi Huyết Đan phòng thân cho mày đây."</p>`;
       if (!p.flags.talkedTranBa) {
         p.flags.talkedTranBa = true;
         p.bag.healing_pill = (p.bag.healing_pill || 0) + 2;
         p.stones += 10;
-        showInlineToast('panel-toast', 'Nhận +2 Hồi Khí Đan & +10 Linh Thạch từ Trần Bá!', true);
+        showInlineToast('panel-toast', 'Nhận +2 Hồi Huyết Đan & +10 Linh Thạch từ Trần Bá!', true);
+        saveProgress(true);
         updateHud();
       }
       const rest = document.createElement('button');
       rest.className = 'btn-chip';
-      rest.textContent = 'Nghỉ ngơi hồi đầy Sinh Lực (5 LT)';
+      rest.textContent = 'Nghỉ ngơi hồi đầy (5 LT)';
       rest.onclick = () => {
         if (p.stones < 5) return showInlineToast('panel-toast', 'Không đủ 5 Linh Thạch.');
         const st = getStats();
         p.stones -= 5;
         p.hp = st.maxHp;
         p.mp = st.maxMp;
+        p.stamina = st.maxStamina;
         p.satiety = 100;
+        saveProgress(true);
         updateHud();
-        showInlineToast('panel-toast', 'Đã hồi đầy Sinh Lực, Linh Lực & No Bụng!', true);
+        showInlineToast('panel-toast', 'Đã hồi đầy Sinh Lực, Linh Lực & Thể Lực!', true);
       };
       btns.appendChild(rest);
     } else if (npc.id === 'to_nuong') {
-      box.innerHTML = `<p>"Rừng Hắc Phong có nhiều Thanh Tâm Thảo. Đem về đây ta giúp ngươi luyện thành đan dược!"</p>`;
+      box.innerHTML = `<p>"Rừng Hắc Phong nhiều Thanh Tâm Thảo. Đem về đây ta luyện đan hoặc thu mua thú bì giúp ngươi!"</p>`;
       const ex1 = document.createElement('button');
       ex1.className = 'btn-chip';
-      ex1.textContent = 'Đổi 1 Thanh Tâm Thảo → 1 Hồi Khí Đan';
+      ex1.textContent = '1 Thanh Tâm Thảo → 1 Hồi Huyết Đan';
       ex1.onclick = () => {
-        if ((p.bag.herb || 0) < 1) return showInlineToast('panel-toast', 'Cần ít nhất 1 Thanh Tâm Thảo (hái ở Rừng Hắc Phong).');
+        if ((p.bag.herb || 0) < 1) return showInlineToast('panel-toast', 'Cần 1 Thanh Tâm Thảo (hái ở Rừng Hắc Phong).');
         p.bag.herb--;
-        p.bag.healing_pill++;
+        p.bag.healing_pill = (p.bag.healing_pill || 0) + 1;
+        saveProgress(true);
         updateHud();
-        showInlineToast('panel-toast', 'Luyện thành 1 Hồi Khí Đan!', true);
+        showInlineToast('panel-toast', 'Luyện thành 1 Hồi Huyết Đan!', true);
       };
       const ex2 = document.createElement('button');
       ex2.className = 'btn-chip';
-      ex2.textContent = 'Đổi 1 Thảo + 10 LT → 1 Tụ Khí Đan (+45 Tu Vi)';
+      ex2.textContent = '1 Thảo + 10 LT → 1 Tụ Khí Đan (+45 Tu Vi)';
       ex2.onclick = () => {
-        if ((p.bag.herb || 0) < 1 || p.stones < 10) return showInlineToast('panel-toast', 'Cần 1 Thanh Tâm Thảo và 10 Linh Thạch.');
+        if ((p.bag.herb || 0) < 1 || p.stones < 10) return showInlineToast('panel-toast', 'Cần 1 Thanh Tâm Thảo và 10 LT.');
         p.bag.herb--;
         p.stones -= 10;
-        p.bag.tu_vi_pill++;
+        p.bag.tu_vi_pill = (p.bag.tu_vi_pill || 0) + 1;
+        saveProgress(true);
         updateHud();
         showInlineToast('panel-toast', 'Luyện thành 1 Tụ Khí Đan!', true);
       };
+      const ex3 = document.createElement('button');
+      ex3.className = 'btn-chip';
+      ex3.textContent = 'Bán 1 Thú Bì → +14 LT';
+      ex3.onclick = () => {
+        if ((p.bag.boar_hide || 0) < 1) return showInlineToast('panel-toast', 'Chưa có Hắc Phong Thú Bì (săn Heo Rừng).');
+        p.bag.boar_hide--;
+        p.stones += 14;
+        saveProgress(true);
+        updateHud();
+        showInlineToast('panel-toast', 'Đã bán 1 Thú Bì, nhận +14 Linh Thạch!', true);
+      };
       btns.appendChild(ex1);
       btns.appendChild(ex2);
+      btns.appendChild(ex3);
     } else if (npc.id === 'mac_kiem') {
-      box.innerHTML = `<p>Hắn chắp tay hành lễ: "Đạo hữu thân mang dị khí… Nếu muốn bước lên con đường tu tiên chân chính, hãy tìm <b>Mảnh Ngọc Giản Cổ</b> sau đàn yêu lang, rồi tới <b>Tụ Linh Thạch</b> giữa làng ngồi bế quan đến 100 Tu Vi để khai mạch Luyện Khí."</p>`;
+      box.innerHTML = `<p>Hắn chắp tay hành lễ: "Đạo hữu thân mang dị khí… Hãy tìm <b>Mảnh Ngọc Giản Cổ</b> sau bầy yêu lang, rồi ngồi thiền tại <b>Trận Pháp Tụ Linh</b> giữa làng đến 100 Tu Vi. Đột phá Luyện Khí sẽ nâng chiêu [4] thành <b>Cửu Tiêu Lôi Quyết</b>!"</p>`;
       if (!p.flags.talkedMacKiem) {
         p.flags.talkedMacKiem = true;
         p.tuVi = Math.min(getStats().tuViMax, p.tuVi + 20);
         showInlineToast('panel-toast', 'Ngộ đạo từ Mạc Kiếm Khách (+20 Tu Vi)!', true);
+        saveProgress(true);
         updateHud();
       }
     } else {
-      box.innerHTML = `<p>"Gâu! Gâu!" — Tiểu Hoàng vẫy đuôi mừng rỡ. (Hệ thống Linh Thú Hộ Chủ kiểu Phong Vân sẽ mở ở M2!)</p>`;
+      box.innerHTML = `<p>"Gâu! Gâu!" — Tiểu Hoàng vẫy đuôi nhìn bạn. Khi đồng hành, Tiểu Hoàng sẽ tự động lao vào <b>Hộ Chủ</b> (hút aggro, giảm 15% sát thương lên bạn và phụ cắn yêu thú!).</p>`;
+      const callBtn = document.createElement('button');
+      callBtn.className = 'btn-cta';
+      callBtn.textContent = p.flags.petActive ? 'Cho Tiểu Hoàng nghỉ ở làng' : 'Gọi Tiểu Hoàng đồng hành Hộ Chủ!';
+      callBtn.onclick = () => {
+        p.flags.petActive = !p.flags.petActive;
+        state.pet.active = p.flags.petActive;
+        state.pet.x = p.x - 24;
+        state.pet.y = p.y + 8;
+        $('modal-panel').classList.add('hidden');
+        saveProgress(true);
+        updateHud();
+        addSystemLog(p.flags.petActive ? 'Tiểu Hoàng đã nhập đội Hộ Chủ!' : 'Tiểu Hoàng ở lại trông làng.');
+        showWorldToast(p.flags.petActive ? 'Tiểu Hoàng đồng hành Hộ Chủ!' : 'Tiểu Hoàng nghỉ ngơi ở làng.');
+      };
+      btns.appendChild(callBtn);
     }
 
     body.appendChild(box);
@@ -794,357 +984,7 @@ function openNpcModal(npc) {
   });
 }
 
-function openRiskGateModal(enemy, spawnId) {
-  const st = getStats();
-  const lc = calcCombatPower(st);
-  const danger = enemy.lc > lc * 1.18;
-  openPanel(`Cảnh Báo Lực Chiến · ${enemy.name}`, (body) => {
-    const box = document.createElement('div');
-    box.className = 'section-box';
-    box.innerHTML = `
-      <p style="margin-bottom:8px;">${enemy.desc}</p>
-      <div>Lực chiến của bạn: <b style="color:#3ec9a7">${lc}</b> &nbsp;vs&nbsp; Yêu thú: <b style="color:${danger ? '#f87171' : '#ffe099'}">${enemy.lc}</b></div>
-      <div style="font-size:12px;color:${danger ? '#fca5a5' : '#98adbf'};margin-top:6px;">
-        ${danger ? '⚠ CẢNH BÁO NGUY HIỂM: Yêu thú vượt trội thực lực, nên đột phá hoặc luyện thêm!' : 'Thực lực ngang ngửa hoặc vượt trội, có thể nghênh chiến.'}
-      </div>
-    `;
-    const row = document.createElement('div');
-    row.style.display = 'flex';
-    row.style.gap = '10px';
-    const go = document.createElement('button');
-    go.className = 'btn-cta';
-    go.textContent = '⚔️ Chấp Nhận Giao Chiến';
-    go.onclick = () => {
-      $('modal-panel').classList.add('hidden');
-      startCombat(enemy.id, spawnId);
-    };
-    const cancel = document.createElement('button');
-    cancel.className = 'btn-ghost';
-    cancel.textContent = '🏃 Tạm Lùi';
-    cancel.onclick = () => $('modal-panel').classList.add('hidden');
-    row.appendChild(go);
-    row.appendChild(cancel);
-    body.appendChild(box);
-    body.appendChild(row);
-  });
-}
-
-// ==================== COMBAT (TURN-BASED + PIXELFX) ====================
-function startCombat(enemyId, spawnId) {
-  const template = ENEMIES[enemyId];
-  const st = getStats();
-  state.player.meditating = false;
-  state.combat = {
-    enemyId,
-    spawnId,
-    enemy: {
-      ...template,
-      hp: template.hp,
-      maxHp: template.hp,
-      burn: 0,
-      stun: 0,
-    },
-    turn: 1,
-    busy: false,
-    autoBattle: false,
-    pillsUsed: 0,
-    cooldowns: {},
-    shield: 0,
-    shieldTurns: 0,
-    atkBuff: 0,
-    atkBuffTurns: 0,
-    critBuff: 0,
-    spdBuffTurns: 0,
-    hitStop: 0,
-    shake: 0,
-    playerX: 118,
-    enemyX: 362,
-    playerLunge: 0,
-    enemyLunge: 0,
-    floats: [],
-    logs: [`Bắt đầu giao chiến với ${template.name} (${template.realmLabel})!`],
-  };
-  combatVfx.clear();
-  $('modal-combat').classList.remove('hidden');
-  $('combat-enemy-name').textContent = template.name;
-  $('combat-enemy-realm').textContent = `${template.realmLabel} · LC ${template.lc}`;
-  $('btn-combat-auto').textContent = 'Tự Động Đánh: TẮT';
-  renderCombatUi();
-  triggerAutoSlotForTurn();
-}
-
-function addCombatLog(text) {
-  if (!state.combat) return;
-  state.combat.logs.push(text);
-  if (state.combat.logs.length > 30) state.combat.logs.shift();
-  const el = $('combat-log');
-  el.innerHTML = '';
-  for (const line of state.combat.logs) {
-    const d = document.createElement('div');
-    d.textContent = line;
-    el.appendChild(d);
-  }
-  el.scrollTop = el.scrollHeight;
-}
-
-function addFloat(x, y, text, color) {
-  if (!state.combat) return;
-  state.combat.floats.push({ x, y, text, color, life: 1.0 });
-}
-
-function renderCombatUi() {
-  const c = state.combat;
-  if (!c) return;
-  const p = state.player;
-  const st = getStats();
-  $('combat-turn').textContent = `Lượt ${c.turn}`;
-  $('c-player-name').textContent = p.name;
-  $('c-player-hp').style.width = `${Math.max(0, (p.hp / st.maxHp) * 100)}%`;
-  $('c-player-hp-txt').textContent = `SL ${Math.round(p.hp)}/${st.maxHp}`;
-  $('c-player-mp-txt').textContent = `LL ${Math.round(p.mp)}/${st.maxMp}`;
-
-  const buffs = [];
-  if (c.shield > 0) buffs.push(`Khiên ${c.shield}`);
-  if (c.atkBuffTurns > 0) buffs.push(`+Công (${c.atkBuffTurns})`);
-  if (c.spdBuffTurns > 0) buffs.push(`+Tốc (${c.spdBuffTurns})`);
-  $('c-player-buffs').textContent = buffs.join(' · ');
-
-  $('c-enemy-name').textContent = c.enemy.name;
-  $('c-enemy-hp').style.width = `${Math.max(0, (c.enemy.hp / c.enemy.maxHp) * 100)}%`;
-  $('c-enemy-hp-txt').textContent = `SL ${Math.max(0, Math.round(c.enemy.hp))}/${c.enemy.maxHp}`;
-  const eBuffs = [];
-  if (c.enemy.burn > 0) eBuffs.push(`Thiêu đốt (${c.enemy.burn})`);
-  if (c.enemy.stun > 0) eBuffs.push('Choáng!');
-  $('c-enemy-buffs').textContent = eBuffs.join(' · ');
-
-  const skillsEl = $('combat-skills');
-  skillsEl.innerHTML = '';
-  ACTIVE_SKILLS.filter((s) => p.realm >= s.unlockRealm).slice(0, 4).forEach((sk) => {
-    const cd = c.cooldowns[sk.id] || 0;
-    const noMp = p.mp < sk.cost;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'skill-btn';
-    btn.disabled = c.busy || cd > 0 || noMp;
-    btn.innerHTML = `
-      <div class="s-top"><span>${sk.name}</span><span>${cd > 0 ? `Hồi ${cd}` : `${sk.cost} LL`}</span></div>
-      <div class="s-sub">${sk.desc}</div>
-    `;
-    btn.onclick = () => executePlayerSkill(sk);
-    skillsEl.appendChild(btn);
-  });
-
-  const pillsLeft = Math.max(0, Math.min(p.bag.healing_pill || 0, 3 - c.pillsUsed));
-  $('btn-combat-pill').textContent = `Uống Hồi Khí Đan (${pillsLeft})`;
-  $('btn-combat-pill').disabled = c.busy || pillsLeft <= 0;
-}
-
-function triggerAutoSlotForTurn() {
-  const c = state.combat;
-  if (!c) return;
-  const slotId = state.player.autoSlots[c.turn - 1];
-  if (!slotId || slotId === 'none') return;
-  const sk = AUTO_SKILLS.find((s) => s.id === slotId);
-  if (!sk) return;
-  const st = getStats();
-  if (sk.shieldPct) {
-    c.shield = Math.round(st.maxHp * sk.shieldPct);
-    c.shieldTurns = sk.turns;
-  }
-  if (sk.atkBuffPct) {
-    c.atkBuff = sk.atkBuffPct;
-    c.critBuff = sk.critBuff || 0;
-    c.atkBuffTurns = sk.turns;
-  }
-  if (sk.mpGain) {
-    state.player.mp = Math.min(st.maxMp, state.player.mp + sk.mpGain);
-    c.spdBuffTurns = sk.turns;
-  }
-  combatVfx.spawn(sk.fx, { x: c.playerX, y: 170, palette: sk.palette });
-  addCombatLog(`[Tự Động Lượt ${c.turn}] Kích hoạt ${sk.name}!`);
-  renderCombatUi();
-}
-
-function executePlayerSkill(sk) {
-  const c = state.combat;
-  if (!c || c.busy) return;
-  const p = state.player;
-  const st = getStats();
-  c.busy = true;
-  p.mp = Math.max(0, p.mp - sk.cost);
-  if (sk.cd > 0) c.cooldowns[sk.id] = sk.cd;
-
-  if (sk.type === 'heal') {
-    const heal = Math.round(st.maxHp * sk.healPct);
-    p.hp = Math.min(st.maxHp, p.hp + heal);
-    combatVfx.spawn(sk.fx, { x: c.playerX, y: 175, palette: sk.palette });
-    addFloat(c.playerX, 120, `+${heal}`, '#6ce091');
-    addCombatLog(`${p.name} dùng ${sk.name}, hồi ${heal} Sinh Lực.`);
-  } else {
-    c.playerLunge = 1;
-    const critChance = st.crit + (sk.critAdd || 0) + (c.atkBuffTurns > 0 ? c.critBuff : 0);
-    const isCrit = Math.random() * 100 < critChance;
-    const effAtk = st.atk * (1 + (c.atkBuffTurns > 0 ? c.atkBuff : 0));
-    const effDef = c.enemy.def * (1 - (sk.armorPen || 0));
-    const raw = Math.max(6, effAtk * sk.mult - effDef * 0.55);
-    const dmg = Math.round(raw * (isCrit ? 1.55 : 1) * (0.94 + Math.random() * 0.12));
-    c.enemy.hp -= dmg;
-    if (sk.burnTurns) c.enemy.burn = sk.burnTurns;
-    if (sk.stunChance && Math.random() < sk.stunChance) c.enemy.stun = 1;
-
-    combatVfx.spawn(sk.fx, { x: c.enemyX, y: 165, palette: sk.palette });
-    if (isCrit) combatVfx.spawn('critHit', { x: c.enemyX, y: 145, palette: 'goldBreakthrough' });
-    c.hitStop = isCrit ? 0.11 : 0.06;
-    c.shake = state.reducedMotion ? 0 : isCrit ? 0.25 : 0.12;
-    addFloat(c.enemyX, 118, isCrit ? `BẠO ${dmg}!` : `-${dmg}`, isCrit ? '#ffe07d' : '#ffffff');
-    addCombatLog(`${p.name} tung ${sk.name} gây ${dmg}${isCrit ? ' (Bạo kích!)' : ''} sát thương.`);
-  }
-
-  renderCombatUi();
-  setTimeout(afterPlayerAction, 560);
-}
-
-function afterPlayerAction() {
-  const c = state.combat;
-  if (!c) return;
-  if (c.enemy.hp <= 0) return finishCombat(true);
-
-  if (c.enemy.burn > 0) {
-    const bd = Math.round(c.enemy.maxHp * 0.07);
-    c.enemy.hp -= bd;
-    c.enemy.burn--;
-    combatVfx.spawn('spiritFlame', { x: c.enemyX, y: 165, palette: 'jadeFlame' });
-    addFloat(c.enemyX, 145, `-${bd} cháy`, '#7ef9c8');
-    addCombatLog(`${c.enemy.name} chịu ${bd} sát thương Thiêu Đốt.`);
-    if (c.enemy.hp <= 0) return finishCombat(true);
-  }
-
-  if (c.enemy.stun > 0) {
-    c.enemy.stun--;
-    addCombatLog(`${c.enemy.name} bị choáng, bỏ lỡ lượt!`);
-  } else {
-    c.enemyLunge = 1;
-    const st = getStats();
-    let dmg = Math.max(4, Math.round(c.enemy.atk - st.def * 0.45 + (Math.random() * 4 - 2)));
-    if (c.shield > 0) {
-      const blocked = Math.min(c.shield, dmg);
-      c.shield -= blocked;
-      dmg -= blocked;
-      combatVfx.spawn('shieldBlock', { x: c.playerX + 18, y: 155, palette: 'goldBreakthrough' });
-      addCombatLog(`Hộ Thuẫn đỡ ${blocked} sát thương!`);
-    }
-    if (dmg > 0) {
-      state.player.hp = Math.max(0, state.player.hp - dmg);
-      combatVfx.spawn('clawSwipe', { x: c.playerX, y: 158, flip: true, palette: 'crimsonClaw' });
-      c.shake = state.reducedMotion ? 0 : 0.14;
-      addFloat(c.playerX, 120, `-${dmg}`, '#f87171');
-      addCombatLog(`${c.enemy.name} phản kích gây ${dmg} sát thương.`);
-    }
-  }
-
-  if (state.player.hp <= 0) return finishCombat(false);
-
-  // Tick buffs & cooldowns
-  c.turn++;
-  state.player.mp = Math.min(getStats().maxMp, state.player.mp + 6);
-  for (const k of Object.keys(c.cooldowns)) {
-    if (c.cooldowns[k] > 0) c.cooldowns[k]--;
-  }
-  if (c.shieldTurns > 0 && --c.shieldTurns <= 0) c.shield = 0;
-  if (c.atkBuffTurns > 0) c.atkBuffTurns--;
-  if (c.spdBuffTurns > 0) c.spdBuffTurns--;
-
-  c.busy = false;
-  renderCombatUi();
-  triggerAutoSlotForTurn();
-
-  if (c.autoBattle && state.combat) {
-    setTimeout(() => {
-      if (!state.combat || !state.combat.autoBattle || state.combat.busy) return;
-      const ready = ACTIVE_SKILLS.filter((s) => state.player.realm >= s.unlockRealm && s.type === 'attack')
-        .reverse()
-        .find((s) => (state.combat.cooldowns[s.id] || 0) === 0 && state.player.mp >= s.cost);
-      executePlayerSkill(ready || ACTIVE_SKILLS[0]);
-    }, 380);
-  }
-}
-
-function finishCombat(won) {
-  const c = state.combat;
-  if (!c) return;
-  const p = state.player;
-  const st = getStats();
-
-  if (won) {
-    p.tuVi = Math.min(st.tuViMax, p.tuVi + c.enemy.tuVi);
-    p.stones += c.enemy.stones;
-    p.satiety = Math.max(0, Math.min(100, p.satiety - 4 + 8));
-    const got = [`+${c.enemy.tuVi} Tu Vi`, `+${c.enemy.stones} LT`];
-    for (const d of c.enemy.drops || []) {
-      if (Math.random() <= d.chance) {
-        p.bag[d.id] = (p.bag[d.id] || 0) + d.qty;
-        got.push(`+${d.qty} ${ITEMS[d.id].name}`);
-      }
-    }
-    if (c.spawnId === 'prologue_wolf') {
-      p.flags.beatWoundedWolf = true;
-    } else if (c.spawnId) {
-      state.respawnTimers[c.spawnId] = Date.now() + 20000;
-    }
-    showWorldToast(`Chiến thắng! Nhận ${got.join(' · ')}`);
-    worldVfx.spawn('lootBeam', { x: (p.x / WORLD_W) * 480, y: (p.y / WORLD_H) * 320, palette: 'goldBreakthrough' });
-  } else {
-    p.hp = Math.round(st.maxHp * 0.4);
-    p.zone = 'village';
-    p.x = 480;
-    p.y = 410;
-    showWorldToast('Trọng thương rút chạy về Thanh Khê Thôn dưỡng thương!');
-    enterWorld('village', 480, 410);
-  }
-
-  state.combat = null;
-  $('modal-combat').classList.add('hidden');
-  updateHud();
-}
-
-function initCombatControls() {
-  $('btn-combat-pill').onclick = () => {
-    const c = state.combat;
-    if (!c || c.busy) return;
-    if ((state.player.bag.healing_pill || 0) <= 0 || c.pillsUsed >= 3) return;
-    const st = getStats();
-    state.player.bag.healing_pill--;
-    c.pillsUsed++;
-    state.player.hp = Math.min(st.maxHp, state.player.hp + Math.round(st.maxHp * 0.5));
-    state.player.mp = Math.min(st.maxMp, state.player.mp + 20);
-    combatVfx.spawn('healingBloom', { x: c.playerX, y: 175, palette: 'woodHeal' });
-    addCombatLog(`Uống Hồi Khí Đan hồi phục mạnh!`);
-    c.busy = true;
-    renderCombatUi();
-    setTimeout(afterPlayerAction, 480);
-  };
-
-  $('btn-combat-auto').onclick = () => {
-    if (!state.combat) return;
-    state.combat.autoBattle = !state.combat.autoBattle;
-    $('btn-combat-auto').textContent = `Tự Động Đánh: ${state.combat.autoBattle ? 'BẬT' : 'TẮT'}`;
-    if (state.combat.autoBattle && !state.combat.busy) {
-      executePlayerSkill(ACTIVE_SKILLS[0]);
-    }
-  };
-
-  $('btn-combat-flee').onclick = () => {
-    if (!state.combat) return;
-    if (state.combat.spawnId === 'prologue_wolf') {
-      return showInlineToast('combat-toast', 'Trận sinh tử mở đầu — không thể rút lui!');
-    }
-    state.combat = null;
-    $('modal-combat').classList.add('hidden');
-    showWorldToast('Đã thoát khỏi trận chiến.');
-  };
-}
-
-// ==================== BREAKTHROUGH (LIGHTNING + LINH CAN) ====================
+// ==================== BREAKTHROUGH ====================
 function startBreakthrough() {
   const p = state.player;
   const next = REALMS[p.realm + 1];
@@ -1158,8 +998,7 @@ function startBreakthrough() {
   btVfx.clear();
   btVfx.spawn('stormCloud', { x: 210, y: 46, palette: 'purpleLightning', tag: 'bt' });
   btVfx.spawn('lightningStrike', { x: 210, y: 185, palette: 'purpleLightning' });
-
-  state.breakthrough = { phase: 'lightning', timer: 0 };
+  state.breakthrough = { phase: 'lightning' };
 
   setTimeout(() => {
     btVfx.stopTag('bt');
@@ -1171,17 +1010,12 @@ function startBreakthrough() {
     const st = getStats();
     p.hp = st.maxHp;
     p.mp = st.maxMp;
-
-    sendWs({
-      type: 'status',
-      realm: p.realm,
-      meditating: false,
-      lc: calcCombatPower(st),
-      announce: `Chúc mừng [${p.name}] độ kiếp thành công, bước vào ${st.realmName}!`,
-    });
+    p.stamina = st.maxStamina;
+    hydrateHotbarIcons();
+    addSystemLog(`Chúc mừng [${p.name}] độ kiếp thành công lên ${st.realmName}!`);
 
     if (p.realm === 1 && !p.spiritRoot) {
-      $('bt-desc').textContent = 'Chúc mừng khai mạch thành công! Hãy chọn Ngũ Hành Linh Căn bản mệnh:';
+      $('bt-desc').textContent = 'Khai mạch thành công! Hãy chọn Ngũ Hành Linh Căn bản mệnh:';
       const grid = $('bt-roots');
       grid.innerHTML = '';
       SPIRIT_ROOTS.forEach((rt) => {
@@ -1196,8 +1030,9 @@ function startBreakthrough() {
           p.mp = ns.maxMp;
           $('modal-breakthrough').classList.add('hidden');
           state.breakthrough = null;
+          saveProgress(true);
           updateHud();
-          showWorldToast(`Đã thức tỉnh ${rt.name}! Mở khóa Thanh Vân Kiếm Khí & Thiên Lôi Dẫn.`);
+          showWorldToast(`Thức tỉnh ${rt.name}! Chiêu [4] nâng cấp thành Cửu Tiêu Lôi Quyết!`);
         };
         grid.appendChild(b);
       });
@@ -1206,36 +1041,124 @@ function startBreakthrough() {
       $('bt-desc').textContent = `Đã đột phá thành công lên ${st.realmName}! Lực chiến tăng mạnh!`;
       $('bt-close').classList.remove('hidden');
     }
+    saveProgress(true);
     updateHud();
-  }, 1900);
+  }, 1800);
 }
 
-// ==================== INPUT & MAIN LOOP ====================
+// ==================== OPTIONAL ONLINE WEBSOCKET (?online=1) ====================
+function connectWs() {
+  if (!ONLINE_MODE) return;
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const ws = new WebSocket(`${proto}//${location.host}/ws`);
+  state.ws = ws;
+  ws.addEventListener('open', () => {
+    $('title-online-text').textContent = 'Chế độ Online thử nghiệm · Đã kết nối';
+    ws.send(JSON.stringify({
+      type: 'join',
+      name: state.player.name,
+      avatarId: state.player.avatarId,
+      zone: state.player.zone,
+      x: state.player.x,
+      y: state.player.y,
+      realm: state.player.realm,
+      lc: calcCombatPower(getStats()),
+    }));
+  });
+  ws.addEventListener('message', (ev) => {
+    try {
+      const msg = JSON.parse(ev.data);
+      if (msg.type === 'online') {
+        state.onlineCount = msg.count;
+        $('hud-online').textContent = `👥 ${msg.count}`;
+      } else if (msg.type === 'chat' && msg.msg) {
+        addSystemLog(msg.msg.text, msg.msg.system ? null : msg.msg.sender, msg.msg.realmName);
+      }
+    } catch {
+      // ignore malformed packet
+    }
+  });
+}
+
+// ==================== CONTROLS ====================
+function getHooks() {
+  return {
+    canMove: $('modal-panel').classList.contains('hidden') && $('modal-breakthrough').classList.contains('hidden'),
+    onLog: (txt) => addSystemLog(txt),
+    onToast: (txt) => showWorldToast(txt),
+    onSave: () => saveProgress(true),
+    onHudDirty: () => updateHud(),
+    onLightningBurst: (tx, ty) => {
+      state.dynamicLights.push({ x: tx, y: ty, radius: 140, color: '#d49eff', life: 0.55, maxLife: 0.55 });
+    },
+    onRespawnVillage: () => {
+      enterWorld('village', 512, 412);
+      showWorldToast('Bạn đã hồi sinh tại Thanh Khê Thôn!');
+    },
+  };
+}
+
 function initControls() {
   window.addEventListener('keydown', (e) => {
     if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
     const k = e.key.toLowerCase();
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
       state.keys.add(k);
-      state.player.targetPos = null;
+      state.mouseAimFresh = false;
       state.player.meditating = false;
-    } else if (k === 'e' || k === ' ') {
-      if (state.screen === 'world' && !state.combat) {
+    } else if (state.screen === 'world' && $('modal-panel').classList.contains('hidden') && $('modal-breakthrough').classList.contains('hidden')) {
+      if (k === 'j') requestAttack(state, getStats());
+      else if (k === 'k' || k === 'shift') requestDodge(state);
+      else if (k === '1') requestSkill(state, 0, getStats(), getHooks());
+      else if (k === '2') requestSkill(state, 1, getStats(), getHooks());
+      else if (k === '3') requestSkill(state, 2, getStats(), getHooks());
+      else if (k === '4') requestSkill(state, 3, getStats(), getHooks());
+      else if (k === 'q') useQuickPill(state, getStats(), getHooks());
+      else if (k === 'f') {
+        state.lanternMode = state.lanternMode === 'cone' ? 'radial' : 'cone';
+        showWorldToast(`Linh Đăng: ${state.lanternMode === 'cone' ? 'Nón sáng định hướng' : 'Ánh sáng tỏa tròn'}`);
+        updateHud();
+      } else if (k === 'e') {
         triggerInteract(getNearbyInteractable());
+      } else if (k === ' ') {
+        e.preventDefault();
+        toggleMeditate();
       }
     }
   });
   window.addEventListener('keyup', (e) => state.keys.delete(e.key.toLowerCase()));
 
+  // Mouse aim + LMB attack + RMB dodge on world canvas
+  const wc = $('world-canvas');
+  wc.addEventListener('pointermove', (e) => {
+    if (state.screen !== 'world') return;
+    const pt = renderer.screenToWorld(e.clientX, e.clientY, wc);
+    state.player.aimAngle = Math.atan2(pt.y - state.player.y, pt.x - state.player.x);
+    state.player.dir = angleToDir(state.player.aimAngle);
+    state.mouseAimFresh = true;
+  });
+  wc.addEventListener('pointerdown', (e) => {
+    if (state.screen !== 'world') return;
+    if (!$('modal-panel').classList.contains('hidden') || !$('modal-breakthrough').classList.contains('hidden')) return;
+    const pt = renderer.screenToWorld(e.clientX, e.clientY, wc);
+    state.player.aimAngle = Math.atan2(pt.y - state.player.y, pt.x - state.player.x);
+    state.player.dir = angleToDir(state.player.aimAngle);
+    state.mouseAimFresh = true;
+    if (e.button === 2) {
+      requestDodge(state);
+    } else if (e.button === 0) {
+      requestAttack(state, getStats());
+    }
+  });
+  wc.addEventListener('contextmenu', (e) => e.preventDefault());
+
   // Touch D-pad
   document.querySelectorAll('.dpad-btn').forEach((btn) => {
-    const dir = btn.dataset.dir;
-    const keyMap = { N: 'w', S: 's', W: 'a', E: 'd' };
-    const k = keyMap[dir];
+    const k = { N: 'w', S: 's', W: 'a', E: 'd' }[btn.dataset.dir];
     const start = (ev) => {
       ev.preventDefault();
       state.keys.add(k);
-      state.player.targetPos = null;
+      state.mouseAimFresh = false;
       state.player.meditating = false;
     };
     const end = () => state.keys.delete(k);
@@ -1245,23 +1168,25 @@ function initControls() {
     btn.addEventListener('pointercancel', end);
   });
 
-  // Click-to-move on world canvas
-  $('world-canvas').addEventListener('pointerdown', (e) => {
-    if (state.screen !== 'world' || state.combat) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const scaleX = e.currentTarget.width / rect.width;
-    const scaleY = e.currentTarget.height / rect.height;
-    const cam = getCamera(e.currentTarget.width, e.currentTarget.height);
-    const wx = (e.clientX - rect.left) * scaleX + cam.x;
-    const wy = (e.clientY - rect.top) * scaleY + cam.y;
-    state.player.targetPos = { x: Math.max(40, Math.min(WORLD_W - 40, wx)), y: Math.max(64, Math.min(WORLD_H - 36, wy)) };
-    state.player.meditating = false;
+  // Action bar buttons
+  $('slot-attack').onclick = () => requestAttack(state, getStats());
+  $('slot-dodge').onclick = () => requestDodge(state);
+  [0, 1, 2, 3].forEach((idx) => {
+    $(`slot-skill-${idx}`).onclick = () => requestSkill(state, idx, getStats(), getHooks());
   });
+  $('slot-pill').onclick = () => useQuickPill(state, getStats(), getHooks());
+  $('slot-lantern').onclick = () => {
+    state.lanternMode = state.lanternMode === 'cone' ? 'radial' : 'cone';
+    showWorldToast(`Linh Đăng: ${state.lanternMode === 'cone' ? 'Nón sáng định hướng' : 'Ánh sáng tỏa tròn'}`);
+    updateHud();
+  };
+  $('slot-meditate').onclick = toggleMeditate;
 
+  // Top HUD & panels
   $('btn-open-skills').onclick = openSkillsModal;
   $('btn-open-bag').onclick = openBagModal;
+  $('btn-save-now').onclick = () => saveProgress(false);
   $('btn-close-panel').onclick = () => $('modal-panel').classList.add('hidden');
-  $('btn-meditate').onclick = toggleMeditate;
   $('btn-quick-zone').onclick = () => {
     const pt = ZONES[state.player.zone].portal;
     enterWorld(pt.target, pt.tx, pt.ty);
@@ -1272,7 +1197,6 @@ function initControls() {
     $('modal-breakthrough').classList.add('hidden');
     state.breakthrough = null;
   };
-
   $('btn-toggle-chat').onclick = (e) => {
     const panel = $('chat-panel');
     panel.classList.toggle('collapsed');
@@ -1282,18 +1206,13 @@ function initControls() {
     e.preventDefault();
     const inp = $('chat-input');
     const txt = inp.value.trim();
-    if (!txt) return;
-    sendWs({ type: 'chat', text: txt });
+    if (!txt || !state.ws) return;
+    state.ws.send(JSON.stringify({ type: 'chat', text: txt }));
     inp.value = '';
   };
 }
 
-function getCamera(viewW, viewH) {
-  const cx = Math.max(0, Math.min(Math.max(0, WORLD_W - viewW), state.player.x - viewW / 2));
-  const cy = Math.max(0, Math.min(Math.max(0, WORLD_H - viewH), state.player.y - viewH / 2));
-  return { x: viewW >= WORLD_W ? (WORLD_W - viewW) / 2 : cx, y: viewH >= WORLD_H ? (WORLD_H - viewH) / 2 : cy };
-}
-
+// ==================== MAIN LOOP ====================
 function resizeCanvas(c) {
   const r = c.getBoundingClientRect();
   if (r.width > 0 && r.height > 0 && (c.width !== Math.floor(r.width) || c.height !== Math.floor(r.height))) {
@@ -1303,11 +1222,12 @@ function resizeCanvas(c) {
 }
 
 let lastTime = performance.now();
-let meditateTick = 0;
+let hudAccum = 0;
+let saveAccum = 0;
 
 function tick(now) {
-  requestAnimationFrame(tick);
-  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  requestAnimationFrame(tick); // Always first line so loop never stalls
+  const rawDt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
   lastTime = now;
   const time = now / 1000;
 
@@ -1318,60 +1238,63 @@ function tick(now) {
     bctx.fillStyle = '#07111a';
     bctx.fillRect(0, 0, bg.width, bg.height);
     // Moonlit mountain silhouette
-    bctx.fillStyle = '#d9cfa8';
+    bctx.fillStyle = '#dfd5ad';
     bctx.beginPath();
-    bctx.arc(bg.width * 0.44, bg.height * 0.28, 62, 0, Math.PI * 2);
+    bctx.arc(bg.width * 0.42, bg.height * 0.25, 58, 0, Math.PI * 2);
     bctx.fill();
-    bctx.fillStyle = '#0d1d29';
+    bctx.fillStyle = '#0c1d28';
     bctx.beginPath();
     bctx.moveTo(0, bg.height);
-    bctx.lineTo(0, bg.height * 0.62);
-    bctx.lineTo(bg.width * 0.2, bg.height * 0.42);
-    bctx.lineTo(bg.width * 0.4, bg.height * 0.66);
-    bctx.lineTo(bg.width * 0.65, bg.height * 0.48);
+    bctx.lineTo(0, bg.height * 0.65);
+    bctx.lineTo(bg.width * 0.18, bg.height * 0.44);
+    bctx.lineTo(bg.width * 0.36, bg.height * 0.68);
+    bctx.lineTo(bg.width * 0.64, bg.height * 0.48);
     bctx.lineTo(bg.width, bg.height * 0.68);
     bctx.lineTo(bg.width, bg.height);
     bctx.closePath();
     bctx.fill();
-    titleVfx.update(dt);
+    titleVfx.update(rawDt);
     titleVfx.drawTo(bctx, bg.width, bg.height);
 
-    // Character preview canvas
-    const pc = $('preview-canvas');
-    const pctx = pc.getContext('2d');
-    pctx.clearRect(0, 0, pc.width, pc.height);
-    state.preview.animT += dt;
-    const av = AVATARS[state.preview.avatarIdx];
-    const dir = state.preview.dirs[state.preview.dirIdx];
-    drawCharacterSprite(
-      pctx,
-      av.id,
-      pc.width / 2,
-      pc.height - 16,
-      dir,
-      state.preview.walking,
-      state.preview.animT,
-      state.preview.zoomed ? 2.1 : 1.55
-    );
+    state.preview.animT += rawDt;
+    drawTitlePreview($('preview-canvas'));
   } else if (state.screen === 'prologue') {
     const c = $('prologue-canvas');
     resizeCanvas(c);
     const ctx = c.getContext('2d');
     ctx.fillStyle = '#060e16';
     ctx.fillRect(0, 0, c.width, c.height);
-    ctx.fillStyle = 'rgba(130, 175, 210, 0.2)';
-    for (let i = 0; i < 45; i++) {
-      const rx = ((i * 73 + time * 110) % c.width);
-      const ry = ((i * 41 + time * 320) % c.height);
-      ctx.fillRect(rx, ry, 1, 14);
+    ctx.fillStyle = 'rgba(130, 175, 210, 0.22)';
+    for (let i = 0; i < 48; i++) {
+      ctx.fillRect((i * 73 + time * 115) % c.width, (i * 41 + time * 310) % c.height, 1, 14);
     }
   } else if (state.screen === 'world') {
-    updateWorld(dt, time, now);
-    renderWorld(time);
-  }
+    const hooks = getHooks();
+    updateRealTime(state, rawDt, getStats(), hooks);
+    const near = getNearbyInteractable();
+    const ctxBtn = $('btn-context-action');
+    if (near) {
+      ctxBtn.textContent = `[E] ${near.label}`;
+      ctxBtn.classList.remove('hidden');
+    } else {
+      ctxBtn.classList.add('hidden');
+    }
+    renderer.render($('world-canvas'), state, time, rawDt, near);
 
-  if (state.combat) {
-    renderCombat(dt, time);
+    hudAccum += rawDt;
+    if (hudAccum >= 0.08) {
+      hudAccum = 0;
+      updateHud();
+    }
+    saveAccum += rawDt;
+    if (saveAccum >= 8) {
+      saveAccum = 0;
+      saveProgress(true);
+    }
+    if (ONLINE_MODE && state.ws && state.ws.readyState === WebSocket.OPEN && now - state.lastMoveSent > 90) {
+      state.lastMoveSent = now;
+      state.ws.send(JSON.stringify({ type: 'move', x: Math.round(state.player.x), y: Math.round(state.player.y), dir: state.player.dir, moving: state.player.moving, meditating: state.player.meditating }));
+    }
   }
 
   if (state.breakthrough) {
@@ -1379,245 +1302,24 @@ function tick(now) {
     const bctx = bc.getContext('2d');
     bctx.fillStyle = '#060d14';
     bctx.fillRect(0, 0, bc.width, bc.height);
-    drawCharacterSprite(bctx, state.player.avatarId, 210, 185, 'S', false, time, 1.5, true);
-    btVfx.update(dt);
+    const heroImg = assets.images.hero_walk_4dir;
+    if (heroImg) {
+      bctx.save();
+      bctx.imageSmoothingEnabled = false;
+      bctx.drawImage(heroImg, 0, 0, 64, 64, 210 - 48, 185 - 76, 96, 96);
+      bctx.restore();
+    }
+    btVfx.update(rawDt);
     btVfx.drawTo(bctx, bc.width, bc.height);
   }
-}
-
-function updateWorld(dt, time, now) {
-  const p = state.player;
-  if (!state.combat && $('modal-panel').classList.contains('hidden') && $('modal-breakthrough').classList.contains('hidden')) {
-    let dx = 0;
-    let dy = 0;
-    if (state.keys.has('w') || state.keys.has('arrowup')) dy -= 1;
-    if (state.keys.has('s') || state.keys.has('arrowdown')) dy += 1;
-    if (state.keys.has('a') || state.keys.has('arrowleft')) dx -= 1;
-    if (state.keys.has('d') || state.keys.has('arrowright')) dx += 1;
-
-    if (dx === 0 && dy === 0 && p.targetPos) {
-      const tx = p.targetPos.x - p.x;
-      const ty = p.targetPos.y - p.y;
-      if (Math.hypot(tx, ty) > 6) {
-        dx = tx;
-        dy = ty;
-      } else {
-        p.targetPos = null;
-      }
-    }
-
-    if (dx !== 0 || dy !== 0) {
-      const len = Math.hypot(dx, dy);
-      const spd = 165;
-      p.x = Math.max(40, Math.min(WORLD_W - 40, p.x + (dx / len) * spd * dt));
-      p.y = Math.max(64, Math.min(WORLD_H - 36, p.y + (dy / len) * spd * dt));
-      p.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'E' : 'W') : dy > 0 ? 'S' : 'N';
-      p.moving = true;
-      p.animT += dt;
-    } else {
-      p.moving = false;
-      p.animT += dt * 0.5;
-    }
-  } else {
-    p.moving = false;
-  }
-
-  // Meditation accumulation
-  if (p.meditating) {
-    meditateTick += dt;
-    if (meditateTick >= 1.2) {
-      meditateTick = 0;
-      const st = getStats();
-      const onStone = p.zone === 'village' && Math.hypot(p.x - 480, p.y - 308) < 90;
-      p.tuVi = Math.min(st.tuViMax, p.tuVi + (onStone ? 12 : 6));
-      p.mp = Math.min(st.maxMp, p.mp + 5);
-      p.satiety = Math.max(0, p.satiety - 1);
-      updateHud();
-    }
-    if (!worldVfx.hasTag('meditate')) {
-      const wc = $('world-canvas');
-      const vw = wc.width || WORLD_W;
-      const vh = wc.height || WORLD_H;
-      const cam = getCamera(vw, vh);
-      worldVfx.spawn('runeCircle', {
-        x: ((p.x - cam.x) / vw) * 480,
-        y: ((p.y - cam.y) / vh) * 320,
-        palette: 'goldBreakthrough',
-        tag: 'meditate',
-      });
-    }
-  } else {
-    worldVfx.stopTag('meditate');
-  }
-
-  if (now - state.lastMoveSent > 90 && p.id) {
-    state.lastMoveSent = now;
-    sendWs({ type: 'move', x: Math.round(p.x), y: Math.round(p.y), dir: p.dir, moving: p.moving, meditating: p.meditating });
-  }
-
-  const it = getNearbyInteractable();
-  const btn = $('btn-context-action');
-  if (it) {
-    btn.textContent = it.label;
-    btn.classList.remove('hidden');
-  } else {
-    btn.classList.add('hidden');
-  }
-
-  worldVfx.update(dt);
-}
-
-function renderWorld(time) {
-  const c = $('world-canvas');
-  resizeCanvas(c);
-  const ctx = c.getContext('2d');
-  const cam = getCamera(c.width, c.height);
-  const zone = ZONES[state.player.zone];
-
-  ctx.fillStyle = '#07111a';
-  ctx.fillRect(0, 0, c.width, c.height);
-  ctx.save();
-  ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
-
-  drawZoneBackground(ctx, zone.id, WORLD_W, WORLD_H, time);
-  drawPortal(ctx, zone.portal, time);
-
-  // Herbs
-  for (const h of zone.herbs) {
-    if ((state.respawnTimers[`herb_${h.id}`] || 0) <= Date.now()) {
-      drawHerbNode(ctx, h, time);
-    }
-  }
-
-  // Y-sorted render list
-  const list = [];
-  for (const ob of zone.obstacles) {
-    list.push({ y: ob.y + ob.h, draw: () => drawLandmark(ctx, ob, time) });
-  }
-  for (const npc of zone.npcs) {
-    list.push({ y: npc.y, draw: () => drawNpcSprite(ctx, npc, time) });
-  }
-  for (const sp of zone.spawns) {
-    if ((state.respawnTimers[sp.id] || 0) <= Date.now()) {
-      const e = ENEMIES[sp.enemyId];
-      list.push({
-        y: sp.y,
-        draw: () => {
-          const sprite = getBeastSprite(e.kind, e.wounded);
-          ctx.drawImage(sprite, Math.round(sp.x - 32), Math.round(sp.y - 54));
-          ctx.font = 'bold 11px Georgia, serif';
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#fca5a5';
-          ctx.fillText(`${e.name} (LC ${e.lc})`, sp.x, sp.y - 58);
-        },
-      });
-    }
-  }
-  for (const peer of state.peers.values()) {
-    list.push({
-      y: peer.y,
-      draw: () => {
-        drawCharacterSprite(ctx, peer.avatarId, peer.x, peer.y, peer.dir, peer.moving, time, 1, peer.meditating);
-        ctx.font = 'bold 11px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#7ef9c8';
-        ctx.fillText(`${peer.name} · ${peer.realmName}`, peer.x, peer.y - 58);
-      },
-    });
-  }
-  list.push({
-    y: state.player.y,
-    draw: () => {
-      if (state.player.meditating) {
-        ctx.strokeStyle = 'rgba(230, 180, 92, 0.72)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.ellipse(state.player.x, state.player.y + 1, 28 + Math.sin(time * 4) * 3, 12, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      drawCharacterSprite(ctx, state.player.avatarId, state.player.x, state.player.y, state.player.dir, state.player.moving, state.player.animT, 1, state.player.meditating);
-    },
-  });
-
-  list.sort((a, b) => a.y - b.y);
-  for (const item of list) item.draw();
-
-  for (const lt of zone.lanterns) drawLantern(ctx, lt.x, lt.y, time);
-  ctx.restore();
-
-  worldVfx.drawTo(ctx, c.width, c.height);
-}
-
-function renderCombat(dt, time) {
-  const c = state.combat;
-  if (!c) return;
-  const cv = $('combat-canvas');
-  const ctx = cv.getContext('2d');
-
-  let vfxDt = dt;
-  if (c.hitStop > 0) {
-    c.hitStop = Math.max(0, c.hitStop - dt);
-    vfxDt = 0;
-  }
-
-  let sx = 0;
-  let sy = 0;
-  if (c.shake > 0) {
-    c.shake = Math.max(0, c.shake - dt);
-    sx = (Math.random() * 2 - 1) * 5;
-    sy = (Math.random() * 2 - 1) * 4;
-  }
-
-  ctx.save();
-  ctx.translate(sx, sy);
-  // Moonlit forest clearing backdrop
-  ctx.fillStyle = '#08121b';
-  ctx.fillRect(0, 0, cv.width, cv.height);
-  ctx.fillStyle = '#dad0a8';
-  ctx.beginPath();
-  ctx.arc(388, 52, 28, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#112628';
-  ctx.fillRect(0, 152, cv.width, 88);
-  ctx.fillStyle = '#193534';
-  ctx.beginPath();
-  ctx.ellipse(240, 186, 210, 34, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  c.playerLunge = Math.max(0, c.playerLunge - dt * 4);
-  c.enemyLunge = Math.max(0, c.enemyLunge - dt * 4);
-  const px = c.playerX + Math.sin(c.playerLunge * Math.PI) * 54;
-  const ex = c.enemyX - Math.sin(c.enemyLunge * Math.PI) * 48;
-
-  drawCharacterSprite(ctx, state.player.avatarId, px, 186, 'E', false, time, 1.45);
-  const beast = getBeastSprite(c.enemy.kind, c.enemy.wounded);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(beast, Math.round(ex - 48), Math.round(186 - 84), 96, 96);
-
-  if (vfxDt > 0) combatVfx.update(vfxDt);
-  combatVfx.drawTo(ctx, cv.width, cv.height);
-
-  // Floating damage numbers
-  for (const f of c.floats) {
-    f.y -= dt * 32;
-    f.life -= dt;
-    ctx.globalAlpha = Math.max(0, f.life);
-    ctx.font = 'bold 16px Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#07111a';
-    ctx.fillText(f.text, f.x + 1, f.y + 1);
-    ctx.fillStyle = f.color;
-    ctx.fillText(f.text, f.x, f.y);
-  }
-  ctx.globalAlpha = 1;
-  c.floats = c.floats.filter((f) => f.life > 0);
-  ctx.restore();
 }
 
 // ==================== BOOT ====================
 initTitle();
 initPrologue();
-initCombatControls();
 initControls();
-connectWs();
+loadAllAssets().then(() => {
+  hydrateHotbarIcons();
+  if (ONLINE_MODE) connectWs();
+});
 requestAnimationFrame(tick);

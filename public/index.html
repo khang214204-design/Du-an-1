@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta name="theme-color" content="#07111a" />
-    <title>Phàm Trần Vấn Đạo — Tu Tiên Pixel 2D</title>
+    <title>Phàm Trần Vấn Đạo — Tu Tiên Hành Động Pixel 2D</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
@@ -17,28 +17,28 @@
         </div>
         <div class="title-layout">
           <div class="title-hero">
-            <div class="title-eyebrow">Thiên Đạo Sơ Khai · Bản Thử Nghiệm M1</div>
+            <div class="title-eyebrow">Thiên Đạo Sơ Khai · Bản Kiểm Thử Offline M2</div>
             <h1 class="title-heading">Phàm Trần<br />Vấn Đạo</h1>
             <p class="title-subtitle">
-              Tai nạn xuyên không vào thân xác thiếu niên thợ săn mồ côi giữa rừng đêm — thức tỉnh Hệ Thống Thiên Đạo, bước vào con đường tu tiên truyền thống cùng các Thiên Ngoại Khách.
+              Tai nạn xuyên không vào thân xác thiếu niên thợ săn mồ côi giữa rừng đêm sương mù — thức tỉnh Hệ Thống Thiên Đạo, cầm Linh Đăng khai lộ, trực tiếp đánh tay đối đầu yêu thú.
             </p>
             <div class="title-pillars">
-              <span>Luyện Khí → Độ Kiếp</span>
-              <span>Kỹ Năng Tự Động L1–L3</span>
-              <span>Thế Giới Nhiều Người Chơi</span>
+              <span>Đánh Tay Thời Gian Thực</span>
+              <span>Rừng Đêm Linh Đăng</span>
+              <span>Linh Văn &amp; Linh Thú Hộ Chủ</span>
             </div>
           </div>
 
           <div class="title-panel">
             <div class="online-pill">
               <span class="dot-live"></span>
-              <span id="title-online-text">Kênh Thanh Khê · Đang kết nối...</span>
+              <span id="title-online-text">Chế độ Offline · Lưu tự động cục bộ</span>
             </div>
 
             <div class="avatar-tabs" id="avatar-tabs"></div>
 
             <div class="preview-stage">
-              <canvas id="preview-canvas" width="220" height="176"></canvas>
+              <canvas id="preview-canvas" width="220" height="132"></canvas>
               <div class="preview-caption" id="preview-name">Thợ Săn Thanh Vân</div>
               <div class="preview-bonus" id="preview-bonus">+2 Công · +2 Tốc</div>
             </div>
@@ -65,6 +65,7 @@
               <span>Giảm chớp &amp; rung màn hình</span>
             </label>
 
+            <button type="button" class="btn-cta hidden" id="btn-continue-save">Tiếp Tục Hành Trình</button>
             <button type="button" class="btn-cta" id="btn-start-story">Bắt Đầu Xuyên Không</button>
             <button type="button" class="btn-ghost" id="btn-skip-village">Vào Thẳng Thanh Khê Thôn</button>
             <div id="title-error" class="inline-toast hidden"></div>
@@ -87,7 +88,7 @@
         </div>
       </section>
 
-      <!-- ==================== SCREEN 3: LIVE WORLD ==================== -->
+      <!-- ==================== SCREEN 3: LIVE REAL-TIME WORLD ==================== -->
       <section id="screen-world" class="screen">
         <canvas id="world-canvas"></canvas>
 
@@ -97,26 +98,43 @@
             <div class="hud-name-row">
               <strong id="hud-name">Lâm Phong</strong>
               <span class="realm-badge" id="hud-realm">Phàm Nhân</span>
-              <span class="lc-badge" id="hud-lc">LC 98</span>
-              <span class="zone-badge" id="hud-zone">Thanh Khê Thôn</span>
+              <span class="lc-badge" id="hud-lc">LC 104</span>
+              <span class="zone-badge" id="hud-zone">Rừng Hắc Phong</span>
+              <span class="time-badge" id="hud-time">Đêm Sương</span>
             </div>
-            <div class="hud-bars">
-              <div class="bar-wrap"><span class="bar-lbl">SL</span><div class="bar"><div id="bar-hp" class="bar-fill hp"></div></div><span id="txt-hp" class="bar-val">120/120</span></div>
-              <div class="bar-wrap"><span class="bar-lbl">LL</span><div class="bar"><div id="bar-mp" class="bar-fill mp"></div></div><span id="txt-mp" class="bar-val">50/50</span></div>
+            <div class="hud-bars hud-bars-5">
+              <div class="bar-wrap"><span class="bar-lbl">SL</span><div class="bar"><div id="bar-hp" class="bar-fill hp"></div></div><span id="txt-hp" class="bar-val">130/130</span></div>
+              <div class="bar-wrap"><span class="bar-lbl">LL</span><div class="bar"><div id="bar-mp" class="bar-fill mp"></div></div><span id="txt-mp" class="bar-val">60/60</span></div>
+              <div class="bar-wrap"><span class="bar-lbl">TL</span><div class="bar"><div id="bar-stamina" class="bar-fill stamina"></div></div><span id="txt-stamina" class="bar-val">100</span></div>
               <div class="bar-wrap"><span class="bar-lbl">Tu Vi</span><div class="bar"><div id="bar-tuvi" class="bar-fill tuvi"></div></div><span id="txt-tuvi" class="bar-val">0/100</span></div>
               <div class="bar-wrap"><span class="bar-lbl">No</span><div class="bar"><div id="bar-food" class="bar-fill food"></div></div><span id="txt-food" class="bar-val">100</span></div>
             </div>
+            <div id="hud-buffs" class="hud-buffs-row"></div>
           </div>
 
           <div class="hud-actions">
-            <div class="resource-chip" id="hud-stones">💎 0 LT</div>
-            <div class="resource-chip" id="hud-online">👥 1</div>
+            <div class="resource-chip" id="hud-stones">💎 12 LT</div>
+            <div class="resource-chip hidden" id="hud-online">👥 1</div>
+            <button type="button" class="btn-hud" id="btn-quick-zone">Về Thanh Khê Thôn</button>
             <button type="button" class="btn-hud" id="btn-open-skills">Nhân Vật &amp; Kỹ Năng</button>
             <button type="button" class="btn-hud" id="btn-open-bag">Túi Đồ</button>
+            <button type="button" class="btn-hud" id="btn-save-now" title="Lưu tiến độ cục bộ">Lưu</button>
             <button type="button" class="btn-hud accent hidden" id="btn-breakthrough">Đột Phá!</button>
             <button type="button" class="btn-hud icon" id="btn-toggle-motion" title="Giảm chớp và rung">✨</button>
           </div>
         </header>
+
+        <!-- Boss HP Bar (top center, shown near Boss) -->
+        <div id="boss-hud" class="boss-hud hidden">
+          <div class="boss-hud-top">
+            <span id="boss-name">Hắc Phong Lang Vương</span>
+            <span id="boss-phase" class="boss-phase">Yêu Vương · LC 155</span>
+          </div>
+          <div class="boss-bar">
+            <div id="boss-hp-fill" class="boss-hp-fill"></div>
+          </div>
+          <div id="boss-hp-txt" class="boss-hp-txt">460 / 460</div>
+        </div>
 
         <!-- Quest tracker -->
         <aside class="quest-tracker">
@@ -131,26 +149,80 @@
 
         <!-- Bottom Action Bar -->
         <div class="hud-bottom">
-          <div class="touch-dpad">
-            <button type="button" class="dpad-btn up" data-dir="N">▲</button>
-            <button type="button" class="dpad-btn left" data-dir="W">◀</button>
-            <button type="button" class="dpad-btn down" data-dir="S">▼</button>
-            <button type="button" class="dpad-btn right" data-dir="E">▶</button>
+          <div class="bottom-left-col">
+            <button type="button" class="btn-context hidden" id="btn-context-action">Tương tác [E]</button>
+            <div class="touch-dpad">
+              <button type="button" class="dpad-btn up" data-dir="N">▲</button>
+              <button type="button" class="dpad-btn left" data-dir="W">◀</button>
+              <button type="button" class="dpad-btn down" data-dir="S">▼</button>
+              <button type="button" class="dpad-btn right" data-dir="E">▶</button>
+            </div>
           </div>
 
-          <div class="context-bar">
-            <button type="button" class="btn-context hidden" id="btn-context-action">Tương tác</button>
-            <button type="button" class="btn-context subtle" id="btn-meditate">Tu Luyện Bế Quan</button>
-            <button type="button" class="btn-context subtle" id="btn-quick-zone">Chuyển Bản Đồ</button>
+          <!-- Real-Time Skill Hotbar -->
+          <div class="action-bar" id="action-bar">
+            <button type="button" class="act-slot basic" id="slot-attack" title="Đánh thường combo 3 đòn (J / Chuột trái)">
+              <span class="slot-key">J</span>
+              <span class="slot-glyph">⚔</span>
+              <span class="slot-name">Chém</span>
+            </button>
+            <button type="button" class="act-slot" id="slot-dodge" title="Lướt Né i-frame (K / Chuột phải / Shift)">
+              <span class="slot-key">K</span>
+              <img class="slot-icon" id="icon-dodge" alt="Né" />
+              <span class="slot-cd hidden" id="cd-dodge"></span>
+              <span class="slot-name">Né</span>
+            </button>
+            <button type="button" class="act-slot" id="slot-skill-0">
+              <span class="slot-key">1</span>
+              <img class="slot-icon" id="icon-skill-0" alt="Chiêu 1" />
+              <span class="slot-cd hidden" id="cd-skill-0"></span>
+              <span class="slot-name" id="name-skill-0">Kiếm Khí</span>
+            </button>
+            <button type="button" class="act-slot" id="slot-skill-1">
+              <span class="slot-key">2</span>
+              <img class="slot-icon" id="icon-skill-1" alt="Chiêu 2" />
+              <span class="slot-cd hidden" id="cd-skill-1"></span>
+              <span class="slot-name" id="name-skill-1">Liên Trảm</span>
+            </button>
+            <button type="button" class="act-slot" id="slot-skill-2">
+              <span class="slot-key">3</span>
+              <img class="slot-icon" id="icon-skill-2" alt="Chiêu 3" />
+              <span class="slot-cd hidden" id="cd-skill-2"></span>
+              <span class="slot-name" id="name-skill-2">Hộ Thể</span>
+            </button>
+            <button type="button" class="act-slot" id="slot-skill-3">
+              <span class="slot-key">4</span>
+              <img class="slot-icon" id="icon-skill-3" alt="Chiêu 4" />
+              <span class="slot-cd hidden" id="cd-skill-3"></span>
+              <span class="slot-name" id="name-skill-3">Linh Hỏa</span>
+            </button>
+            <button type="button" class="act-slot pill-slot" id="slot-pill" title="Uống Hồi Huyết Đan (Q)">
+              <span class="slot-key">Q</span>
+              <img class="slot-icon" id="icon-pill" alt="Đan" />
+              <span class="slot-badge" id="qty-pill">3</span>
+              <span class="slot-cd hidden" id="cd-pill"></span>
+              <span class="slot-name">Đan</span>
+            </button>
+            <button type="button" class="act-slot util-slot" id="slot-lantern" title="Đổi kiểu Linh Đăng: Nón sáng / Tỏa tròn (F)">
+              <span class="slot-key">F</span>
+              <span class="slot-glyph">🏮</span>
+              <span class="slot-name" id="name-lantern">Nón sáng</span>
+            </button>
+            <button type="button" class="act-slot util-slot" id="slot-meditate" title="Ngồi thiền tụ khí (Space)">
+              <span class="slot-key">Sp</span>
+              <img class="slot-icon" id="icon-meditate" alt="Thiền" />
+              <span class="slot-name">Thiền</span>
+            </button>
           </div>
 
-          <div class="chat-panel" id="chat-panel">
+          <!-- Compact System / Battle Log -->
+          <div class="chat-panel collapsed" id="chat-panel">
             <div class="chat-header">
-              <span>Truyền Âm Thế Giới</span>
-              <button type="button" class="btn-mini" id="btn-toggle-chat">Thu gọn</button>
+              <span id="log-header-title">Nhật Ký Hệ Thống</span>
+              <button type="button" class="btn-mini" id="btn-toggle-chat">Mở</button>
             </div>
             <div class="chat-body" id="chat-body"></div>
-            <form class="chat-form" id="chat-form">
+            <form class="chat-form hidden" id="chat-form">
               <input id="chat-input" type="text" maxlength="140" placeholder="Nhắn tới Thiên Ngoại Khách..." autocomplete="off" />
               <button type="submit" class="btn-send">Gửi</button>
             </form>
@@ -158,49 +230,7 @@
         </div>
       </section>
 
-      <!-- ==================== MODAL: COMBAT STAGE ==================== -->
-      <div id="modal-combat" class="modal hidden">
-        <div class="modal-card combat-card">
-          <div class="combat-header">
-            <div>
-              <strong id="combat-enemy-name">Yêu Lang Bị Thương</strong>
-              <span class="combat-realm" id="combat-enemy-realm">Phàm Thú · LC 38</span>
-            </div>
-            <div class="combat-turn" id="combat-turn">Lượt 1</div>
-          </div>
-
-          <div class="combat-stage-wrap">
-            <canvas id="combat-canvas" width="480" height="240"></canvas>
-          </div>
-
-          <div class="combat-stats-row">
-            <div class="fighter-hud">
-              <div class="f-name" id="c-player-name">Lâm Phong</div>
-              <div class="bar"><div id="c-player-hp" class="bar-fill hp"></div></div>
-              <div class="f-sub"><span id="c-player-hp-txt"></span> · <span id="c-player-mp-txt"></span></div>
-              <div class="f-buffs" id="c-player-buffs"></div>
-            </div>
-            <div class="fighter-hud enemy">
-              <div class="f-name" id="c-enemy-name">Yêu Lang</div>
-              <div class="bar"><div id="c-enemy-hp" class="bar-fill enemy-hp"></div></div>
-              <div class="f-sub" id="c-enemy-hp-txt"></div>
-              <div class="f-buffs" id="c-enemy-buffs"></div>
-            </div>
-          </div>
-
-          <div class="combat-log" id="combat-log"></div>
-          <div id="combat-toast" class="inline-toast hidden"></div>
-
-          <div class="combat-skills" id="combat-skills"></div>
-          <div class="combat-foot">
-            <button type="button" class="btn-chip" id="btn-combat-pill">Uống Hồi Khí Đan</button>
-            <button type="button" class="btn-chip" id="btn-combat-auto">Tự Động Đánh: TẮT</button>
-            <button type="button" class="btn-chip danger" id="btn-combat-flee">Rút Lui</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- ==================== MODAL: GENERIC (SKILLS / BAG / NPC / RISK / ROOT) ==================== -->
+      <!-- ==================== MODAL: GENERIC (SKILLS / BAG / NPC / RESET) ==================== -->
       <div id="modal-panel" class="modal hidden">
         <div class="modal-card panel-card">
           <div class="panel-header">
