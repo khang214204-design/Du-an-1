@@ -1,0 +1,29 @@
+{
+  "name": "damage_digits",
+  "description": "Crisp 8x10 outlined bitmap pixel digits (0-9, +, -, !, x) in 4 rows: normal, crit (#ffb347), heal (#7fffd4), hurt (#c94a4a).",
+  "image": "damage_digits.png",
+  "glyphWidth": 8,
+  "glyphHeight": 10,
+  "glyphOrder": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "+",
+    "-",
+    "!",
+    "x"
+  ],
+  "rows": [
+    "normal",
+    "crit",
+    "heal",
+    "hurt"
+  ]
+}

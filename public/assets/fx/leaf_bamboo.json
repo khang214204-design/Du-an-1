@@ -1,0 +1,10 @@
+{
+  "name": "leaf_bamboo",
+  "description": "4-frame tumbling black bamboo leaves with subtle jade glint for wind/canopy ambiance.",
+  "image": "leaf_bamboo.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "frames": 4,
+  "fps": 5,
+  "loop": true
+}

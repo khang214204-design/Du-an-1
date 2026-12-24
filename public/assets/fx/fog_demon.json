@@ -1,0 +1,13 @@
+{
+  "name": "fog_demon",
+  "description": "Seamless 256x256 dark demon-qi haze for deep Rừng Hắc Phong & Boss Wolf King territory.",
+  "image": "fog_demon.png",
+  "width": 256,
+  "height": 256,
+  "tileable": true,
+  "blendHint": "normal_or_screen",
+  "scrollSpeedPxPerSec": {
+    "x": 8,
+    "y": 2
+  }
+}

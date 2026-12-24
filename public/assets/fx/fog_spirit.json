@@ -1,0 +1,13 @@
+{
+  "name": "fog_spirit",
+  "description": "Seamless 256x256 glowing jade spiritual mist (#7fffd4) for Spirit Vein zones.",
+  "image": "fog_spirit.png",
+  "width": 256,
+  "height": 256,
+  "tileable": true,
+  "blendHint": "normal_or_screen",
+  "scrollSpeedPxPerSec": {
+    "x": 8,
+    "y": 2
+  }
+}
