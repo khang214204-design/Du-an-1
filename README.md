@@ -22,3 +22,4 @@ Kho lưu trữ nền tảng cho dự án game tu tiên cổ trang **Du-an-1** (H
 ## Bước tiếp theo
 
 Chốt hướng cốt truyện ban đầu (thế giới quan, tông môn/mở đầu) và xác nhận nhịp chiến đấu cuối cùng để bắt tay vào dựng **Prototype M1**.
+- Thiết kế chiến đấu real-time & map: docs/gdd/02-realtime-combat-and-map-design.md

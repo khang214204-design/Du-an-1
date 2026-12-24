@@ -1,3 +1,5 @@
+> ⚠️ **Cập nhật v0.2:** chiến đấu nay là **real-time đánh tay**, không theo lượt. §5 bên dưới đã lỗi thời — xem `02-realtime-combat-and-map-design.md`.
+
 # GDD v0.1 — Tầm Nhìn, Thiết Kế Hệ Thống & Kiến Trúc (`Du-an-1`)
 
 > **Trạng thái:** Bản nháp nền tảng `v0.1` (chưa khóa code M1 — còn 1 điểm xác nhận cuối về nhịp chiến đấu ở Mục 5).

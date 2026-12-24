@@ -94,3 +94,9 @@ PORT=8080 node server.js
 ```
 
 > Khi tạo Pull Request trên GitHub từ nhánh `feat/...`, mô tả ngắn các file đã sửa và kết quả chạy `bun run build` để bên còn lại merge gọn gàng.
+
+---
+## Cập nhật đợt 2 — đánh tay real-time + góc nhìn Liminaut
+- Thiết kế mới: [docs/gdd/02-realtime-combat-and-map-design.md](docs/gdd/02-realtime-combat-and-map-design.md) (thay §5 đánh theo lượt).
+- **Trưởng code**: code/server/renderer. **ai-pho**: chỉ asset, nhánh `feat/assets-r2`, xem [docs/handoff/ASSET-SPEC-AI-PHO.md](docs/handoff/ASSET-SPEC-AI-PHO.md) (có prompt dán sẵn).
+- Skill gamedev (Apache-2.0): `.agents/skills/gamedev/`.
