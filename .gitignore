@@ -1,0 +1,9 @@
+node_modules/
+.agents/skills/pixelfx/records/
+.agents/skills/pixelfx/sheets/
+records/
+sheets/
+__pycache__/
+*.pyc
+.DS_Store
+pixel_chars/*/raw/
