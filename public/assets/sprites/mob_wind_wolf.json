@@ -1,0 +1,57 @@
+{
+  "name": "mob_wind_wolf",
+  "description": "Sói Gió / Huyết Nhãn Yêu Lang (64x64, 4 dirs S/E/N/W, derived from CC0 2-Bone IK quad_pet_64): idle, run, telegraph (500ms), lunge, death.",
+  "image": "mob_wind_wolf.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "columns": 23,
+  "rows": 4,
+  "directions": [
+    "S",
+    "E",
+    "N",
+    "W"
+  ],
+  "anchor": {
+    "x": 32,
+    "y": 53
+  },
+  "collisionRadius": 12,
+  "animations": {
+    "idle": {
+      "startCol": 0,
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "run": {
+      "startCol": 4,
+      "frames": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "telegraph": {
+      "startCol": 12,
+      "frames": 4,
+      "fps": 8,
+      "loop": false,
+      "durationMs": 500
+    },
+    "attack": {
+      "startCol": 16,
+      "frames": 4,
+      "fps": 14,
+      "loop": false,
+      "activeFrames": [
+        1,
+        2
+      ]
+    },
+    "death": {
+      "startCol": 20,
+      "frames": 3,
+      "fps": 8,
+      "loop": false
+    }
+  }
+}
