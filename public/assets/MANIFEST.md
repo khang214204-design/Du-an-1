@@ -15,9 +15,9 @@ Tài liệu danh mục kỹ thuật để **Trưởng code** nối trực tiếp
 | 2 | `public/assets/tiles/village_tileset.png` | ✅ Đã giao | Lô 1 | `village_tileset.json` | `docs/assets/preview_batch1_tilesets.png` |
 | 3 | `public/assets/props/trees.png` | ✅ Đã giao | Lô 2 | `trees.json` | `docs/assets/preview_batch2_props.png` |
 | 4 | `public/assets/props/village_props.png` | ✅ Đã giao | Lô 2 | `village_props.json` | `docs/assets/preview_batch2_props.png` |
-| 5 | `public/assets/sprites/hero_attack.png` | ⏳ Kế tiếp | Lô 3 | — | — |
-| 6 | `public/assets/sprites/mob_wind_wolf.png` | ⏳ Kế tiếp | Lô 3 | — | — |
-| 7 | `public/assets/sprites/mob_boar.png`, `boss_wolf_king.png` | ⏳ Kế tiếp | Lô 4 | — | — |
+| 5 | `public/assets/sprites/hero_attack.png` | ✅ Đã giao | Lô 3 | `hero_attack.json` | `docs/assets/preview_batch3_hero_attack.png` |
+| 6 | `public/assets/sprites/mob_wind_wolf.png` | ✅ Đã giao | Lô 3 | `mob_wind_wolf.json` | `docs/assets/preview_batch3_wind_wolf.png` |
+| 7 | `public/assets/sprites/mob_boar.png`, `boss_wolf_king.png` | ✅ Đã giao | Lô 4 | `mob_boar.json`, `boss_wolf_king.json` | `docs/assets/preview_batch4_boar_boss.png` |
 | 8 | `public/assets/vfx/*.png` | ⏳ Kế tiếp | Lô 5 | — | — |
 | 9 | `public/assets/fx/fog_*.png`, `light_cone.png`, `leaf_*.png` | ⏳ Kế tiếp | Lô 5 | — | — |
 | 10 | `public/assets/ui/*.png` | ⏳ Kế tiếp | Lô 6 | — | — |
@@ -79,6 +79,39 @@ Tài liệu danh mục kỹ thuật để **Trưởng code** nối trực tiếp
   - `ancient_stele` (`28×48`, anchor `14, 43`): Bia đá cổ khắc văn tự linh quang (`#7fffd4`, radius `44`).
   - `spirit_array_ground` (`64×64`, anchor `32, 32`, layer `ground_decal`): **Trận Pháp Tụ Linh** bát quái phát sáng (`#7fffd4`, radius `84`).
   - `herb_drying_rack` (`36×28`), `notice_board` (`36×38`): Giá phơi thảo dược & bảng cáo thị làng.
+
+---
+
+### Lô 3 — Nhân vật chiến đấu & Sói Gió (`#5`, `#6`)
+
+#### 5. `public/assets/sprites/hero_attack.png` (+ `hero_attack.json`)
+- **Kích thước:** `1856×256` px (`29` cột × `4` hàng hướng `S, E, N, W`, khung `64×64`, `anchor: {32, 51}` khớp tuyệt đối với `hero_walk_4dir.png`).
+- **6 chuỗi hoạt ảnh chiến đấu thời gian thực:**
+  - `attack_1` (cột `0–4`, `5f @ 14 fps`): Chém chéo thuận tay + vệt kiếm khí ngọc bích (`#7fffd4`), `activeFrames: [1, 2]`, hitbox `arc` 110°.
+  - `attack_2` (cột `5–9`, `5f @ 14 fps`): Chém ngược lên tạo chuỗi combo 2, `activeFrames: [1, 2]`, hitbox `arc` 120°.
+  - `attack_3` (cột `10–15`, `6f @ 14 fps`): Tụ lực & đòn kết liễu ánh vàng-ngọc (`knockback: true`), `windup: [0, 1]`, `active: [2, 3]`, hitbox `arc` 180°.
+  - `dodge` (cột `16–19`, `4f @ 15 fps`): Lướt **Thân Pháp** kèm tàn ảnh ngọc bích trong suốt (`iframeFrames: [1, 2]`).
+  - `hurt` (cột `20–23`, `4f @ 12 fps`): Giật lùi + nháy sáng/chu sa khi trúng đòn.
+  - `death` (cột `24–28`, `5f @ 8 fps`): Khụy gối ngã xuống đất, thanh kiếm rơi cạnh bên.
+
+#### 6. `public/assets/sprites/mob_wind_wolf.png` (+ `mob_wind_wolf.json`)
+- **Kích thước:** `1472×256` px (`23` cột × `4` hàng `S, E, N, W`, khung `64×64`, `anchor: {32, 53}`, `collisionRadius: 12`).
+- **Dựng từ khung xương 4 chân 2-Bone IK CC0** (`nb3-pixel-character-craft` `build_quad_mannequins.py`, `wind_wolf_rig`):
+  - `idle` (`0–3`, 4f), `run` (`4–11`, 8f gallop 2-Bone IK), `telegraph` (`12–15`, 4f @ 8 fps = **500 ms** vòng cảnh báo đỏ-cam + lóe mắt), `attack` (`16–19`, 4f lao vồ kèm vệt trảo gió xanh ngọc), `death` (`20–22`, 3f).
+
+---
+
+### Lô 4 — Heo Rừng & Boss Hắc Phong Lang Vương (`#7`)
+
+#### 7a. `public/assets/sprites/mob_boar.png` (+ `mob_boar.json`)
+- **Kích thước:** `1472×256` px (`23` cột × `4` hàng `S, E, N, W`, khung `64×64`, `anchor: {32, 54}`, `collisionRadius: 13`).
+- **Dựng từ khung xương 4 chân 2-Bone IK CC0** (`forest_boar_rig`), lông nâu tối, bờm gai lưng & cặp nanh ngà cong:
+  - `idle` (`0–3`, 4f), `run` (`4–11`, 8f), `telegraph` (`12–15`, **500 ms** vòng cảnh báo + lóe sáng đầu), `attack` (`16–19`, húc lao kèm bụi chân & cung va chạm đỏ-cam), `death` (`20–22`, 3f).
+
+#### 7b. `public/assets/sprites/boss_wolf_king.png` (+ `boss_wolf_king.json`)
+- **Kích thước:** `2592×384` px (`27` cột × `4` hàng `S, E, N, W`, khung **`96×96`**, `anchor: {48, 79}`, `collisionRadius: 20`, `isBoss: true`).
+- **Hắc Phong Lang Vương:** bộ lông chàm-hắc ám, cặp sừng linh quang xanh ngọc, mắt đỏ rực, đuôi yêu khí:
+  - `idle` (`0–3`, 4f), `run` (`4–11`, 8f), `telegraph` (`12–15`, **570 ms**), `attack` (`16–19`, trảo ảnh đỏ-ngọc cỡ đại), `howl_summon` (`20–23`, 4f tru gọi sói con kèm 2 vòng sóng âm linh khí, `summonFrame: 2`), `death` (`24–26`, 3f).
 
 ---
 

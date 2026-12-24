@@ -17,5 +17,9 @@ Toàn bộ tài nguyên trong `public/assets/**` chỉ sử dụng nguồn **t�
 | `public/assets/tiles/village_tileset.png` (+ `.json`) | Tự tạo gốc bởi `ai-pho` (Lô 1) | **CC0-1.0** | 128 tile `16×16` Làng Thanh Khê |
 | `public/assets/props/trees.png` (+ `.json`) | Tự tạo gốc bởi `ai-pho` (Lô 2) | **CC0-1.0** | 25 sprite tùng/trúc đen 3 cỡ (+ tách canopy), gốc cây, bụi, đá |
 | `public/assets/props/village_props.png` (+ `.json`) | Tự tạo gốc bởi `ai-pho` (Lô 2) | **CC0-1.0** | 14 sprite công trình, đèn lồng, rương, bia đá, Trận Pháp Tụ Linh |
+| `public/assets/sprites/hero_attack.png` (+ `.json`) | Phái sinh từ `hero_walk_4dir.png` (`nb3-pixel-character-craft`, CC0-1.0) + tự tạo hoạt ảnh chiến đấu (Lô 3) | **CC0-1.0** | 64×64, 4 hướng, 29f/hướng: combo 3 đòn, né, hurt, death |
+| `public/assets/sprites/mob_wind_wolf.png` (+ `.json`) | Khung 2-Bone IK từ `nb3-pixel-character-craft` (`build_quad_mannequins.py`, CC0/MIT) + tự phủ pixel art (Lô 3) | **CC0-1.0** | Sói Gió 64×64, 4 hướng, 23f/hướng |
+| `public/assets/sprites/mob_boar.png` (+ `.json`) | Khung 2-Bone IK từ `nb3-pixel-character-craft` (`build_quad_mannequins.py`, CC0/MIT) + tự phủ pixel art (Lô 4) | **CC0-1.0** | Heo Rừng 64×64, 4 hướng, 23f/hướng |
+| `public/assets/sprites/boss_wolf_king.png` (+ `.json`) | Khung 2-Bone IK từ `nb3-pixel-character-craft` + tự phủ pixel art Boss (Lô 4) | **CC0-1.0** | Boss Hắc Phong Lang Vương 96×96, 4 hướng, 27f/hướng |
 
 > Không sử dụng font `PatchPixel-Regular.woff2` (không thuộc MIT) và không dùng tài nguyên CDN bên ngoài.
