@@ -104,3 +104,4 @@ PORT=8080 node server.js
 - Tài liệu tham khảo HD-2D & ánh sáng: [docs/research/06-hd2d-lighting-and-visual-references.md](docs/research/06-hd2d-lighting-and-visual-references.md).
 - Bản thử nghiệm M2 chạy **Offline-first** (lưu `localStorage`, đánh tay real-time trực tiếp trên bản đồ; thêm `?online=1` để bật thử kết nối WebSocket M1/M3).
 
+- GDD tham khảo định hướng M3–M5 (Trúc Cơ, Ngự kiếm phi hành, môn phái, quái mở rộng, tùy chọn Godot): [docs/research/07-gdd-reference-godot-roadmap.md](docs/research/07-gdd-reference-godot-roadmap.md).

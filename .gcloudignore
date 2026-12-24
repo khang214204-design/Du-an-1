@@ -1,6 +1,11 @@
 .git/
 .env*
 .agents/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.next/cache/
 docs/
 pixel_chars/
 node_modules/.cache/
