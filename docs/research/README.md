@@ -9,6 +9,7 @@
 3. [03-game-direction-proposals.md](./03-game-direction-proposals.md) — Đề xuất **3 hướng biến tấu ban đầu** (đã chốt **Hướng 1**).
 4. [04-classic-xianxia-and-games.md](./04-classic-xianxia-and-games.md) — Nghiên cứu đợt 2: tinh hoa từ 5 bộ truyện tu tiên Trung Quốc kinh điển (*Phàm Nhân Tu Tiên*, *Đấu Phá Thương Khung*, *Tiên Nghịch / Nhất Niệm Vĩnh Hằng*, *Già Thiên*, *Tru Tiên*), giải phẫu hệ thống kỹ năng 3 tầng + học chéo phái + ép skill + pet của **Phong Vân Truyền Kỳ (PVTK)**, và cơ chế từ *Quỷ Cốc Bát Hoang* & *Nhất Niệm Tiêu Dao*.
 5. **[GDD v0.1 — Tầm nhìn & Kiến trúc](../gdd/00-game-vision-and-architecture.md)** — Bản thiết kế nền tảng đã khóa 5 trụ cột (Hướng 1, Cổ trang `studio_64`, Web-first, Multiplayer, Tu tiên truyền thống), bảng 20 kỹ năng MVP ánh xạ sang `pixelfx`, và lộ trình M1 → M4.
+6. **[GDD 01 — Cốt truyện & Thế giới quan](../gdd/01-story-and-worldbuilding.md)** — Mở đầu xuyên không vào thợ săn mồ côi bị yêu thú giết chết, thức tỉnh Hệ Thống Thiên Đạo, lý giải *Thiên Ngoại Khách* (Multiplayer), và mạch nhiệm vụ Chương 1.
 
 ---
 

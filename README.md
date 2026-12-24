@@ -5,6 +5,7 @@ Kho lưu trữ nền tảng cho dự án game tu tiên cổ trang **Du-an-1** (H
 ## Tài liệu thiết kế & nghiên cứu
 
 - **[GDD v0.1 — Tầm nhìn & Kiến trúc](docs/gdd/00-game-vision-and-architecture.md)**: Khóa 5 trụ cột dự án, thang cảnh giới truyền thống, hệ thống kỹ năng 5 tầng (lưu sẵn cơ chế từ *Phong Vân Truyền Kỳ* để mở rộng về sau), bảng 20 kỹ năng MVP ánh xạ sang `pixelfx`, và lộ trình M1 → M4.
+- **[GDD 01 — Cốt truyện mở đầu & Thế giới quan](docs/gdd/01-story-and-worldbuilding.md)**: Hành trình xuyên không vào thợ săn mồ côi, thức tỉnh Hệ Thống Thiên Đạo và mạch nhiệm vụ Chương 1 (*Bìa Rừng Hắc Phong* ↔ *Thanh Khê Thôn*).
 - **[Kho tài liệu nghiên cứu](docs/research/README.md)**: Tổng hợp đầy đủ 2 đợt tham khảo:
   - Game web thực tế: *Vô Định Tiên Đồ* & *Tàn Đăng Vấn Tiên* ([01-game-references.md](docs/research/01-game-references.md))
   - Cẩm nang đồ họa & VFX ([02-graphics-and-vfx-skills.md](docs/research/02-graphics-and-vfx-skills.md))

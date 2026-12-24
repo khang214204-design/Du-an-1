@@ -1,0 +1,22 @@
+{
+  "name": "pham-tran-van-dao",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Du-an-1 Prototype M1 — Web-first multiplayer 2D pixel cultivation RPG",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-client.mjs",
+    "start": "node server.js",
+    "dev": "node scripts/build-client.mjs && node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.10"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

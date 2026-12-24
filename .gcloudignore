@@ -1,0 +1,12 @@
+.git/
+.env*
+.agents/
+docs/
+pixel_chars/
+node_modules/.cache/
+.cache/
+.turbo/
+coverage/
+*.map
+*.d.ts
+*.tsbuildinfo
