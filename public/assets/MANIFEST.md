@@ -18,9 +18,9 @@ Tài liệu danh mục kỹ thuật để **Trưởng code** nối trực tiếp
 | 5 | `public/assets/sprites/hero_attack.png` | ✅ Đã giao | Lô 3 | `hero_attack.json` | `docs/assets/preview_batch3_hero_attack.png` |
 | 6 | `public/assets/sprites/mob_wind_wolf.png` | ✅ Đã giao | Lô 3 | `mob_wind_wolf.json` | `docs/assets/preview_batch3_wind_wolf.png` |
 | 7 | `public/assets/sprites/mob_boar.png`, `boss_wolf_king.png` | ✅ Đã giao | Lô 4 | `mob_boar.json`, `boss_wolf_king.json` | `docs/assets/preview_batch4_boar_boss.png` |
-| 8 | `public/assets/vfx/*.png` | ⏳ Kế tiếp | Lô 5 | — | — |
-| 9 | `public/assets/fx/fog_*.png`, `light_cone.png`, `leaf_*.png` | ⏳ Kế tiếp | Lô 5 | — | — |
-| 10 | `public/assets/ui/*.png` | ⏳ Kế tiếp | Lô 6 | — | — |
+| 8 | `public/assets/vfx/*.png` | ✅ Đã giao | Lô 5 | `*.json` (Aseprite + bitmap) | `docs/assets/preview_batch5_vfx_fx.png` |
+| 9 | `public/assets/fx/fog_*.png`, `light_cone.png`, `leaf_*.png` | ✅ Đã giao | Lô 5 | `*.json` | `docs/assets/preview_batch5_vfx_fx.png` |
+| 10 | `public/assets/ui/*.png` | ✅ Đã giao | Lô 6 | `hud_bars.json`, `skill_icons.json`, `item_icons.json` | `docs/assets/preview_batch6_ui.png` |
 
 ---
 
@@ -112,6 +112,36 @@ Tài liệu danh mục kỹ thuật để **Trưởng code** nối trực tiếp
 - **Kích thước:** `2592×384` px (`27` cột × `4` hàng `S, E, N, W`, khung **`96×96`**, `anchor: {48, 79}`, `collisionRadius: 20`, `isBoss: true`).
 - **Hắc Phong Lang Vương:** bộ lông chàm-hắc ám, cặp sừng linh quang xanh ngọc, mắt đỏ rực, đuôi yêu khí:
   - `idle` (`0–3`, 4f), `run` (`4–11`, 8f), `telegraph` (`12–15`, **570 ms**), `attack` (`16–19`, trảo ảnh đỏ-ngọc cỡ đại), `howl_summon` (`20–23`, 4f tru gọi sói con kèm 2 vòng sóng âm linh khí, `summonFrame: 2`), `death` (`24–26`, 3f).
+
+---
+
+### Lô 5 — VFX chiến đấu (`pixelfx`) & Lớp khí quyển Liminaut (`#8`, `#9`)
+
+#### 8. `public/assets/vfx/*.png` (+ Aseprite `.json`, xuất từ `.agents/skills/pixelfx` MIT)
+- `slash_combo_1.png` (`melee/sword-slash`, 24f, bảng màu Ngọc Bích `#7fffd4`): vệt chém Combo 1.
+- `slash_combo_2.png` (`melee/double-slash`, 25f, bảng màu Lam-Ngọc): chém chữ X Combo 2.
+- `slash_combo_3.png` (`melee/spin-slash`, 25f, bảng màu Vàng Kim `#ffb347`): vòng kiếm kết liễu Combo 3.
+- `sword_qi.png` (`ice/ice-lance`, 24f loop, Ngọc Bích): đạn kiếm khí bay hướng Đông.
+- `spirit_explosion.png` (`fire/fire-ring`, 118f, Vàng Kim): vòng sóng linh khí nổ lan mặt đất.
+- `jade_shield.png` (`holy/divine-shield`, 72f loop, Ngọc Bích): khiên **Hộ Thể Linh Quang** xoay quanh nhân vật.
+- `dodge_dust.png` (`impacts/heavy-landing`, 49f, Sương Xám-Ngọc): sóng bụi khi lướt/đáp Thân Pháp.
+- `hit_spark.png` (`impacts/hit-spark`, 16f, Vàng Kim): tia lóe khi đòn đánh trúng mục tiêu.
+- `damage_digits.png` + `damage_digits.json` (`112×40`, ô `8×10`): bộ số sát thương bitmap có viền tối (`0–9, +, -, !, x`) gồm 4 hàng màu: `normal` (trắng), `crit` (`#ffb347`), `heal` (`#7fffd4`), `hurt` (`#c94a4a`).
+
+#### 9. `public/assets/fx/*.png` (+ `.json`)
+- `fog_mist.png`, `fog_spirit.png` (`#7fffd4`), `fog_demon.png`: 3 lớp sương mù **`256×256` tileable không vết nối**, alpha mềm, dùng trôi chậm & đẩy tản khi thực thể đi qua (`< 24 px`).
+- `light_cone.png` (`256×256`, gốc `(28, 128)`, góc mở `68°` hướng Đông): nón sáng **Linh Đăng / Thần Thức** xoay theo góc nhìn (`destination-out` trên mask tối + pass sáng ấm).
+- `light_radial.png` (`256×256`, tâm `(128, 128)`): quầng sáng tỏa tròn cho đèn lồng đứng yên & trận pháp.
+- `leaf_pine.png`, `leaf_bamboo.png` (`64×16`, 4 frame `16×16` @ `5 fps`): lá thông & lá trúc đen rơi lơ lửng dưới tán rừng.
+
+---
+
+### Lô 6 — Giao diện HUD, Icon kỹ năng & Vật phẩm (`#10`)
+
+#### 10. `public/assets/ui/*.png` (+ `.json`)
+- `hud_bars.png` + `hud_bars.json` (`256×144`): khung bát giác ảnh đại diện/cảnh giới (`40×40`), khung thanh `HP / Linh Lực / Thể Lực` (`96×14`) + 3 dải fill riêng (`90×8`), thanh `Tu Vi` mảnh (`96×8`), khung **HP Boss** (`160×16`) + fill đỏ, 3 trạng thái ô kỹ năng (`32×32`: thường / sáng ngọc / khóa), khung modal **9-slice** (`42×42`), và 5 icon chỉ số `16×16` (`HP`, `MP`, `Thể Lực`, `Linh Đăng`, `Lực Chiến`).
+- `skill_icons.png` + `skill_icons.json` (`192×24`, **8 icon `24×24`**): 4 kỹ năng chủ động chính (`Thanh Vân Kiếm Khí`, `Hồi Phong Liên Trảm`, `Hộ Thể Linh Quang`, `Cửu Tiêu Lôi Quyết`) + 4 kỹ năng mở rộng (`Ngự Phong Thân Pháp`, `Thanh Liên Linh Hỏa`, `Tụ Linh Tọa Thiền`, `Linh Thú Hộ Chủ`).
+- `item_icons.png` + `item_icons.json` (`128×32`, **16 icon `16×16`**): `linh_thach`, `linh_thao`, `hoi_huyet_dan`, `tu_khi_dan`, `truc_co_dan`, `yeu_dan`, `linh_dang`, `phu_luc`, `thanh_van_kiem`, `huyen_thiet_giap`, `linh_van_ngoc`, `bi_kip`, `lang_nha`, `da_heo_rung`, `tinh_hoa_lang_vuong`, `lenh_bai_bi_canh`.
 
 ---
 

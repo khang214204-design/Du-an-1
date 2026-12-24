@@ -1,0 +1,159 @@
+{
+  "name": "hud_bars",
+  "description": "Classical dark Xianxia HUD frames (HP/Linh Lực/Thể Lực/Tu Vi/Boss bars, realm medallion, skill slots, 9-slice modal panel, 5 stat icons).",
+  "image": "hud_bars.png",
+  "imageWidth": 256,
+  "imageHeight": 144,
+  "sprites": [
+    {
+      "id": "realm_medallion",
+      "x": 4,
+      "y": 4,
+      "w": 40,
+      "h": 40
+    },
+    {
+      "id": "bar_frame_main",
+      "x": 50,
+      "y": 4,
+      "w": 96,
+      "h": 14,
+      "innerRect": {
+        "x": 3,
+        "y": 3,
+        "w": 90,
+        "h": 8
+      }
+    },
+    {
+      "id": "bar_fill_hp",
+      "x": 53,
+      "y": 22,
+      "w": 90,
+      "h": 8
+    },
+    {
+      "id": "bar_fill_mp",
+      "x": 53,
+      "y": 33,
+      "w": 90,
+      "h": 8
+    },
+    {
+      "id": "bar_fill_stamina",
+      "x": 53,
+      "y": 44,
+      "w": 90,
+      "h": 8
+    },
+    {
+      "id": "bar_frame_qi",
+      "x": 50,
+      "y": 56,
+      "w": 96,
+      "h": 8,
+      "innerRect": {
+        "x": 3,
+        "y": 2,
+        "w": 90,
+        "h": 4
+      }
+    },
+    {
+      "id": "bar_fill_qi",
+      "x": 53,
+      "y": 67,
+      "w": 90,
+      "h": 4
+    },
+    {
+      "id": "slot_skill_normal",
+      "x": 154,
+      "y": 4,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "id": "slot_skill_active",
+      "x": 190,
+      "y": 4,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "id": "slot_skill_locked",
+      "x": 224,
+      "y": 4,
+      "w": 32,
+      "h": 32
+    },
+    {
+      "id": "panel_9slice",
+      "x": 4,
+      "y": 52,
+      "w": 42,
+      "h": 42,
+      "slice": {
+        "left": 8,
+        "right": 8,
+        "top": 8,
+        "bottom": 8
+      }
+    },
+    {
+      "id": "bar_frame_boss",
+      "x": 50,
+      "y": 78,
+      "w": 160,
+      "h": 16,
+      "innerRect": {
+        "x": 3,
+        "y": 3,
+        "w": 154,
+        "h": 10
+      }
+    },
+    {
+      "id": "bar_fill_boss",
+      "x": 53,
+      "y": 98,
+      "w": 154,
+      "h": 10
+    },
+    {
+      "id": "icon_hp",
+      "x": 4,
+      "y": 118,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "id": "icon_mp",
+      "x": 24,
+      "y": 118,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "id": "icon_stamina",
+      "x": 44,
+      "y": 118,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "id": "icon_lantern",
+      "x": 64,
+      "y": 118,
+      "w": 16,
+      "h": 16
+    },
+    {
+      "id": "icon_combat_power",
+      "x": 84,
+      "y": 118,
+      "w": 16,
+      "h": 16
+    }
+  ]
+}

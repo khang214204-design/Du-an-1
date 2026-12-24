@@ -1,0 +1,123 @@
+{
+  "name": "item_icons",
+  "description": "16 crisp 16x16 Xianxia item icons (spirit stones, herbs, pills, demon cores, lanterns, talismans, weapons, boss soul).",
+  "image": "item_icons.png",
+  "iconWidth": 16,
+  "iconHeight": 16,
+  "columns": 8,
+  "rows": 2,
+  "icons": [
+    {
+      "index": 0,
+      "col": 0,
+      "row": 0,
+      "id": "linh_thach",
+      "label": "Linh Thạch"
+    },
+    {
+      "index": 1,
+      "col": 1,
+      "row": 0,
+      "id": "linh_thao",
+      "label": "Thanh Linh Thảo"
+    },
+    {
+      "index": 2,
+      "col": 2,
+      "row": 0,
+      "id": "hoi_huyet_dan",
+      "label": "Hồi Huyết Đan"
+    },
+    {
+      "index": 3,
+      "col": 3,
+      "row": 0,
+      "id": "tu_khi_dan",
+      "label": "Tụ Khí Đan"
+    },
+    {
+      "index": 4,
+      "col": 4,
+      "row": 0,
+      "id": "truc_co_dan",
+      "label": "Trúc Cơ Đan"
+    },
+    {
+      "index": 5,
+      "col": 5,
+      "row": 0,
+      "id": "yeu_dan",
+      "label": "Yêu Đan"
+    },
+    {
+      "index": 6,
+      "col": 6,
+      "row": 0,
+      "id": "linh_dang",
+      "label": "Linh Đăng"
+    },
+    {
+      "index": 7,
+      "col": 7,
+      "row": 0,
+      "id": "phu_luc",
+      "label": "Phù Lục"
+    },
+    {
+      "index": 8,
+      "col": 0,
+      "row": 1,
+      "id": "thanh_van_kiem",
+      "label": "Thanh Vân Kiếm"
+    },
+    {
+      "index": 9,
+      "col": 1,
+      "row": 1,
+      "id": "huyen_thiet_giap",
+      "label": "Huyền Thiết Đạo Bào"
+    },
+    {
+      "index": 10,
+      "col": 2,
+      "row": 1,
+      "id": "linh_van_ngoc",
+      "label": "Linh Văn Ngọc Bội"
+    },
+    {
+      "index": 11,
+      "col": 3,
+      "row": 1,
+      "id": "bi_kip",
+      "label": "Bí Kíp Công Pháp"
+    },
+    {
+      "index": 12,
+      "col": 4,
+      "row": 1,
+      "id": "lang_nha",
+      "label": "Yêu Lang Nha"
+    },
+    {
+      "index": 13,
+      "col": 5,
+      "row": 1,
+      "id": "da_heo_rung",
+      "label": "Hắc Phong Thú Bì"
+    },
+    {
+      "index": 14,
+      "col": 6,
+      "row": 1,
+      "id": "tinh_hoa_lang_vuong",
+      "label": "Lang Vương Tinh Hồn"
+    },
+    {
+      "index": 15,
+      "col": 7,
+      "row": 1,
+      "id": "lenh_bai_bi_canh",
+      "label": "Lệnh Bài Bí Cảnh"
+    }
+  ]
+}
