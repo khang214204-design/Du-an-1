@@ -1,0 +1,10 @@
+{
+  "name": "leaf_pine",
+  "description": "4-frame tumbling dark pine needles for Liminaut forest canopy ambient drift.",
+  "image": "leaf_pine.png",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "frames": 4,
+  "fps": 5,
+  "loop": true
+}

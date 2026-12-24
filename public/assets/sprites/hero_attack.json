@@ -1,0 +1,111 @@
+{
+  "name": "hero_attack",
+  "description": "Hero real-time combat sprite sheet (64x64, 4 directions S/E/N/W, footY=51): 3-hit sword combo, Thân Pháp dodge dash, hurt recoil, death collapse.",
+  "image": "hero_attack.png",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "columns": 29,
+  "rows": 4,
+  "directions": [
+    "S",
+    "E",
+    "N",
+    "W"
+  ],
+  "anchor": {
+    "x": 32,
+    "y": 51
+  },
+  "animations": {
+    "attack_1": {
+      "startCol": 0,
+      "frames": 5,
+      "fps": 14,
+      "loop": false,
+      "windupFrames": [
+        0
+      ],
+      "activeFrames": [
+        1,
+        2
+      ],
+      "recoveryFrames": [
+        3,
+        4
+      ],
+      "hitbox": {
+        "type": "arc",
+        "range": 30,
+        "arcDeg": 110
+      }
+    },
+    "attack_2": {
+      "startCol": 5,
+      "frames": 5,
+      "fps": 14,
+      "loop": false,
+      "windupFrames": [
+        0
+      ],
+      "activeFrames": [
+        1,
+        2
+      ],
+      "recoveryFrames": [
+        3,
+        4
+      ],
+      "hitbox": {
+        "type": "arc",
+        "range": 32,
+        "arcDeg": 120
+      }
+    },
+    "attack_3": {
+      "startCol": 10,
+      "frames": 6,
+      "fps": 14,
+      "loop": false,
+      "windupFrames": [
+        0,
+        1
+      ],
+      "activeFrames": [
+        2,
+        3
+      ],
+      "recoveryFrames": [
+        4,
+        5
+      ],
+      "hitbox": {
+        "type": "arc",
+        "range": 38,
+        "arcDeg": 180,
+        "knockback": true
+      }
+    },
+    "dodge": {
+      "startCol": 16,
+      "frames": 4,
+      "fps": 15,
+      "loop": false,
+      "iframeFrames": [
+        1,
+        2
+      ]
+    },
+    "hurt": {
+      "startCol": 20,
+      "frames": 4,
+      "fps": 12,
+      "loop": false
+    },
+    "death": {
+      "startCol": 24,
+      "frames": 5,
+      "fps": 8,
+      "loop": false
+    }
+  }
+}

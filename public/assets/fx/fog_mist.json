@@ -1,0 +1,13 @@
+{
+  "name": "fog_mist",
+  "description": "Seamless 256x256 cool nocturnal forest ground mist (Liminaut-style, disperses when entities walk through).",
+  "image": "fog_mist.png",
+  "width": 256,
+  "height": 256,
+  "tileable": true,
+  "blendHint": "normal_or_screen",
+  "scrollSpeedPxPerSec": {
+    "x": 8,
+    "y": 2
+  }
+}

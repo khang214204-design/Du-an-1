@@ -1,0 +1,1040 @@
+{
+  "name": "village_tileset",
+  "description": "Thanh Khê / Thanh Thạch Thôn 16x16 tileset (earth, cobble, timber planks, plaster walls, curved clay & jade roofs, fences).",
+  "image": "village_tileset.png",
+  "tileWidth": 16,
+  "tileHeight": 16,
+  "columns": 16,
+  "rows": 8,
+  "tileCount": 128,
+  "imageWidth": 256,
+  "imageHeight": 128,
+  "tiles": [
+    {
+      "id": 0,
+      "col": 0,
+      "row": 0,
+      "name": "village_earth_0",
+      "category": "ground",
+      "solid": false
+    },
+    {
+      "id": 1,
+      "col": 1,
+      "row": 0,
+      "name": "village_earth_1",
+      "category": "ground",
+      "solid": false
+    },
+    {
+      "id": 2,
+      "col": 2,
+      "row": 0,
+      "name": "village_earth_2",
+      "category": "ground",
+      "solid": false
+    },
+    {
+      "id": 3,
+      "col": 3,
+      "row": 0,
+      "name": "village_earth_3",
+      "category": "ground",
+      "solid": false
+    },
+    {
+      "id": 4,
+      "col": 4,
+      "row": 0,
+      "name": "cobble_nw",
+      "category": "plaza",
+      "solid": false
+    },
+    {
+      "id": 5,
+      "col": 5,
+      "row": 0,
+      "name": "cobble_n",
+      "category": "plaza",
+      "solid": false
+    },
+    {
+      "id": 6,
+      "col": 6,
+      "row": 0,
+      "name": "cobble_ne",
+      "category": "plaza",
+      "solid": false
+    },
+    {
+      "id": 7,
+      "col": 7,
+      "row": 0,
+      "name": "cobble_w",
+      "category": "plaza",
+      "solid": false
+    },
+    {
+      "id": 8,
+      "col": 8,
+      "row": 0,
+      "name": "cobble_center",
+      "category": "plaza",
+      "solid": false
+    },
+    {
+      "id": 9,
+      "col": 9,
+      "row": 0,
+      "name": "cobble_e",
+      "category": "plaza",
+      "solid": false
+    },
+    {
+      "id": 10,
+      "col": 10,
+      "row": 0,
+      "name": "cobble_sw",
+      "category": "plaza",
+      "solid": false
+    },
+    {
+      "id": 11,
+      "col": 11,
+      "row": 0,
+      "name": "cobble_s",
+      "category": "plaza",
+      "solid": false
+    },
+    {
+      "id": 12,
+      "col": 12,
+      "row": 0,
+      "name": "cobble_se",
+      "category": "plaza",
+      "solid": false
+    },
+    {
+      "id": 13,
+      "col": 13,
+      "row": 0,
+      "name": "plaza_medallion",
+      "category": "plaza",
+      "solid": false
+    },
+    {
+      "id": 14,
+      "col": 14,
+      "row": 0,
+      "name": "stone_curb",
+      "category": "plaza",
+      "solid": false
+    },
+    {
+      "id": 15,
+      "col": 15,
+      "row": 0,
+      "name": "cobble_warm_tint",
+      "category": "plaza",
+      "solid": false
+    },
+    {
+      "id": 16,
+      "col": 0,
+      "row": 1,
+      "name": "plank_h_0",
+      "category": "wood_floor",
+      "solid": false
+    },
+    {
+      "id": 17,
+      "col": 1,
+      "row": 1,
+      "name": "plank_h_1",
+      "category": "wood_floor",
+      "solid": false
+    },
+    {
+      "id": 18,
+      "col": 2,
+      "row": 1,
+      "name": "plank_h_2",
+      "category": "wood_floor",
+      "solid": false
+    },
+    {
+      "id": 19,
+      "col": 3,
+      "row": 1,
+      "name": "plank_h_3",
+      "category": "wood_floor",
+      "solid": false
+    },
+    {
+      "id": 20,
+      "col": 4,
+      "row": 1,
+      "name": "plank_v_0",
+      "category": "wood_floor",
+      "solid": false
+    },
+    {
+      "id": 21,
+      "col": 5,
+      "row": 1,
+      "name": "plank_v_1",
+      "category": "wood_floor",
+      "solid": false
+    },
+    {
+      "id": 22,
+      "col": 6,
+      "row": 1,
+      "name": "plank_v_2",
+      "category": "wood_floor",
+      "solid": false
+    },
+    {
+      "id": 23,
+      "col": 7,
+      "row": 1,
+      "name": "plank_v_3",
+      "category": "wood_floor",
+      "solid": false
+    },
+    {
+      "id": 24,
+      "col": 8,
+      "row": 1,
+      "name": "veranda_n",
+      "category": "wood_floor",
+      "solid": false
+    },
+    {
+      "id": 25,
+      "col": 9,
+      "row": 1,
+      "name": "veranda_s",
+      "category": "wood_floor",
+      "solid": false
+    },
+    {
+      "id": 26,
+      "col": 10,
+      "row": 1,
+      "name": "veranda_w",
+      "category": "wood_floor",
+      "solid": false
+    },
+    {
+      "id": 27,
+      "col": 11,
+      "row": 1,
+      "name": "veranda_e",
+      "category": "wood_floor",
+      "solid": false
+    },
+    {
+      "id": 28,
+      "col": 12,
+      "row": 1,
+      "name": "interior_mat_0",
+      "category": "interior",
+      "solid": false
+    },
+    {
+      "id": 29,
+      "col": 13,
+      "row": 1,
+      "name": "interior_mat_1",
+      "category": "interior",
+      "solid": false
+    },
+    {
+      "id": 30,
+      "col": 14,
+      "row": 1,
+      "name": "interior_mat_2",
+      "category": "interior",
+      "solid": false
+    },
+    {
+      "id": 31,
+      "col": 15,
+      "row": 1,
+      "name": "wooden_threshold",
+      "category": "interior",
+      "solid": false
+    },
+    {
+      "id": 32,
+      "col": 0,
+      "row": 2,
+      "name": "wall_top_l",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 33,
+      "col": 1,
+      "row": 2,
+      "name": "wall_top_m",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 34,
+      "col": 2,
+      "row": 2,
+      "name": "wall_top_brace",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 35,
+      "col": 3,
+      "row": 2,
+      "name": "wall_top_r",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 36,
+      "col": 4,
+      "row": 2,
+      "name": "wall_mid_l",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 37,
+      "col": 5,
+      "row": 2,
+      "name": "wall_mid_m",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 38,
+      "col": 6,
+      "row": 2,
+      "name": "wall_window_dark",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 39,
+      "col": 7,
+      "row": 2,
+      "name": "wall_window_lit",
+      "category": "wall",
+      "solid": true,
+      "emissive": true
+    },
+    {
+      "id": 40,
+      "col": 8,
+      "row": 2,
+      "name": "wall_base_l",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 41,
+      "col": 9,
+      "row": 2,
+      "name": "wall_base_m1",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 42,
+      "col": 10,
+      "row": 2,
+      "name": "wall_base_m2",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 43,
+      "col": 11,
+      "row": 2,
+      "name": "wall_base_r",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 44,
+      "col": 12,
+      "row": 2,
+      "name": "wood_wall_l",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 45,
+      "col": 13,
+      "row": 2,
+      "name": "wood_wall_m",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 46,
+      "col": 14,
+      "row": 2,
+      "name": "wood_wall_shutter",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 47,
+      "col": 15,
+      "row": 2,
+      "name": "wood_wall_r",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 48,
+      "col": 0,
+      "row": 3,
+      "name": "door_closed_0_0",
+      "category": "door",
+      "solid": true
+    },
+    {
+      "id": 49,
+      "col": 1,
+      "row": 3,
+      "name": "door_closed_1_0",
+      "category": "door",
+      "solid": true
+    },
+    {
+      "id": 50,
+      "col": 2,
+      "row": 3,
+      "name": "door_closed_0_1",
+      "category": "door",
+      "solid": true
+    },
+    {
+      "id": 51,
+      "col": 3,
+      "row": 3,
+      "name": "door_closed_1_1",
+      "category": "door",
+      "solid": true
+    },
+    {
+      "id": 52,
+      "col": 4,
+      "row": 3,
+      "name": "door_open_0_0",
+      "category": "door",
+      "solid": false
+    },
+    {
+      "id": 53,
+      "col": 5,
+      "row": 3,
+      "name": "door_open_1_0",
+      "category": "door",
+      "solid": false
+    },
+    {
+      "id": 54,
+      "col": 6,
+      "row": 3,
+      "name": "door_open_0_1",
+      "category": "door",
+      "solid": false
+    },
+    {
+      "id": 55,
+      "col": 7,
+      "row": 3,
+      "name": "door_open_1_1",
+      "category": "door",
+      "solid": false
+    },
+    {
+      "id": 56,
+      "col": 8,
+      "row": 3,
+      "name": "vermilion_pillar_capital",
+      "category": "temple",
+      "solid": true
+    },
+    {
+      "id": 57,
+      "col": 9,
+      "row": 3,
+      "name": "vermilion_pillar_shaft",
+      "category": "temple",
+      "solid": true
+    },
+    {
+      "id": 58,
+      "col": 10,
+      "row": 3,
+      "name": "vermilion_pillar_base",
+      "category": "temple",
+      "solid": true
+    },
+    {
+      "id": 59,
+      "col": 11,
+      "row": 3,
+      "name": "vermilion_pillar_bracket",
+      "category": "temple",
+      "solid": true
+    },
+    {
+      "id": 60,
+      "col": 12,
+      "row": 3,
+      "name": "shop_awning_l",
+      "category": "shop",
+      "solid": true
+    },
+    {
+      "id": 61,
+      "col": 13,
+      "row": 3,
+      "name": "shop_awning_m1",
+      "category": "shop",
+      "solid": true
+    },
+    {
+      "id": 62,
+      "col": 14,
+      "row": 3,
+      "name": "shop_awning_m2",
+      "category": "shop",
+      "solid": true
+    },
+    {
+      "id": 63,
+      "col": 15,
+      "row": 3,
+      "name": "shop_awning_r",
+      "category": "shop",
+      "solid": true
+    },
+    {
+      "id": 64,
+      "col": 0,
+      "row": 4,
+      "name": "roof_char_nw",
+      "category": "roof",
+      "solid": true
+    },
+    {
+      "id": 65,
+      "col": 1,
+      "row": 4,
+      "name": "roof_char_n",
+      "category": "roof",
+      "solid": true
+    },
+    {
+      "id": 66,
+      "col": 2,
+      "row": 4,
+      "name": "roof_char_ne",
+      "category": "roof",
+      "solid": true
+    },
+    {
+      "id": 67,
+      "col": 3,
+      "row": 4,
+      "name": "roof_char_w",
+      "category": "roof",
+      "solid": true
+    },
+    {
+      "id": 68,
+      "col": 4,
+      "row": 4,
+      "name": "roof_char_center",
+      "category": "roof",
+      "solid": true
+    },
+    {
+      "id": 69,
+      "col": 5,
+      "row": 4,
+      "name": "roof_char_e",
+      "category": "roof",
+      "solid": true
+    },
+    {
+      "id": 70,
+      "col": 6,
+      "row": 4,
+      "name": "roof_char_sw",
+      "category": "roof",
+      "solid": true
+    },
+    {
+      "id": 71,
+      "col": 7,
+      "row": 4,
+      "name": "roof_char_s",
+      "category": "roof",
+      "solid": true
+    },
+    {
+      "id": 72,
+      "col": 8,
+      "row": 4,
+      "name": "roof_char_se",
+      "category": "roof",
+      "solid": true
+    },
+    {
+      "id": 73,
+      "col": 9,
+      "row": 4,
+      "name": "roof_gable_lt",
+      "category": "roof",
+      "solid": true
+    },
+    {
+      "id": 74,
+      "col": 10,
+      "row": 4,
+      "name": "roof_gable_lb",
+      "category": "roof",
+      "solid": true
+    },
+    {
+      "id": 75,
+      "col": 11,
+      "row": 4,
+      "name": "roof_gable_rt",
+      "category": "roof",
+      "solid": true
+    },
+    {
+      "id": 76,
+      "col": 12,
+      "row": 4,
+      "name": "roof_gable_rb",
+      "category": "roof",
+      "solid": true
+    },
+    {
+      "id": 77,
+      "col": 13,
+      "row": 4,
+      "name": "roof_mossy_0",
+      "category": "roof",
+      "solid": true
+    },
+    {
+      "id": 78,
+      "col": 14,
+      "row": 4,
+      "name": "roof_mossy_1",
+      "category": "roof",
+      "solid": true
+    },
+    {
+      "id": 79,
+      "col": 15,
+      "row": 4,
+      "name": "roof_chimney",
+      "category": "roof",
+      "solid": true
+    },
+    {
+      "id": 80,
+      "col": 0,
+      "row": 5,
+      "name": "roof_jade_nw",
+      "category": "roof_sect",
+      "solid": true
+    },
+    {
+      "id": 81,
+      "col": 1,
+      "row": 5,
+      "name": "roof_jade_n",
+      "category": "roof_sect",
+      "solid": true
+    },
+    {
+      "id": 82,
+      "col": 2,
+      "row": 5,
+      "name": "roof_jade_ne",
+      "category": "roof_sect",
+      "solid": true
+    },
+    {
+      "id": 83,
+      "col": 3,
+      "row": 5,
+      "name": "roof_jade_w",
+      "category": "roof_sect",
+      "solid": true
+    },
+    {
+      "id": 84,
+      "col": 4,
+      "row": 5,
+      "name": "roof_jade_center",
+      "category": "roof_sect",
+      "solid": true
+    },
+    {
+      "id": 85,
+      "col": 5,
+      "row": 5,
+      "name": "roof_jade_e",
+      "category": "roof_sect",
+      "solid": true
+    },
+    {
+      "id": 86,
+      "col": 6,
+      "row": 5,
+      "name": "roof_jade_sw",
+      "category": "roof_sect",
+      "solid": true
+    },
+    {
+      "id": 87,
+      "col": 7,
+      "row": 5,
+      "name": "roof_jade_s",
+      "category": "roof_sect",
+      "solid": true
+    },
+    {
+      "id": 88,
+      "col": 8,
+      "row": 5,
+      "name": "roof_jade_se",
+      "category": "roof_sect",
+      "solid": true
+    },
+    {
+      "id": 89,
+      "col": 9,
+      "row": 5,
+      "name": "stone_parapet_nw",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 90,
+      "col": 10,
+      "row": 5,
+      "name": "stone_parapet_n",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 91,
+      "col": 11,
+      "row": 5,
+      "name": "stone_parapet_ne",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 92,
+      "col": 12,
+      "row": 5,
+      "name": "stone_parapet_w",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 93,
+      "col": 13,
+      "row": 5,
+      "name": "stone_parapet_e",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 94,
+      "col": 14,
+      "row": 5,
+      "name": "stone_parapet_sw",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 95,
+      "col": 15,
+      "row": 5,
+      "name": "stone_parapet_se",
+      "category": "wall",
+      "solid": true
+    },
+    {
+      "id": 96,
+      "col": 0,
+      "row": 6,
+      "name": "wood_fence_post",
+      "category": "fence",
+      "solid": true
+    },
+    {
+      "id": 97,
+      "col": 1,
+      "row": 6,
+      "name": "wood_fence_h_l",
+      "category": "fence",
+      "solid": true
+    },
+    {
+      "id": 98,
+      "col": 2,
+      "row": 6,
+      "name": "wood_fence_h_m",
+      "category": "fence",
+      "solid": true
+    },
+    {
+      "id": 99,
+      "col": 3,
+      "row": 6,
+      "name": "wood_fence_h_r",
+      "category": "fence",
+      "solid": true
+    },
+    {
+      "id": 100,
+      "col": 4,
+      "row": 6,
+      "name": "wood_fence_v_t",
+      "category": "fence",
+      "solid": true
+    },
+    {
+      "id": 101,
+      "col": 5,
+      "row": 6,
+      "name": "wood_fence_v_b",
+      "category": "fence",
+      "solid": true
+    },
+    {
+      "id": 102,
+      "col": 6,
+      "row": 6,
+      "name": "bamboo_fence_post",
+      "category": "fence",
+      "solid": true
+    },
+    {
+      "id": 103,
+      "col": 7,
+      "row": 6,
+      "name": "bamboo_fence_h_l",
+      "category": "fence",
+      "solid": true
+    },
+    {
+      "id": 104,
+      "col": 8,
+      "row": 6,
+      "name": "bamboo_fence_h_m",
+      "category": "fence",
+      "solid": true
+    },
+    {
+      "id": 105,
+      "col": 9,
+      "row": 6,
+      "name": "bamboo_fence_h_r",
+      "category": "fence",
+      "solid": true
+    },
+    {
+      "id": 106,
+      "col": 10,
+      "row": 6,
+      "name": "bamboo_fence_v_t",
+      "category": "fence",
+      "solid": true
+    },
+    {
+      "id": 107,
+      "col": 11,
+      "row": 6,
+      "name": "bamboo_fence_v_b",
+      "category": "fence",
+      "solid": true
+    },
+    {
+      "id": 108,
+      "col": 12,
+      "row": 6,
+      "name": "village_stairs_up",
+      "category": "stairs",
+      "solid": false
+    },
+    {
+      "id": 109,
+      "col": 13,
+      "row": 6,
+      "name": "village_stairs_down",
+      "category": "stairs",
+      "solid": false
+    },
+    {
+      "id": 110,
+      "col": 14,
+      "row": 6,
+      "name": "village_stairs_left",
+      "category": "stairs",
+      "solid": false
+    },
+    {
+      "id": 111,
+      "col": 15,
+      "row": 6,
+      "name": "village_stairs_right",
+      "category": "stairs",
+      "solid": false
+    },
+    {
+      "id": 112,
+      "col": 0,
+      "row": 7,
+      "name": "village_wheel_track",
+      "category": "decal",
+      "solid": false
+    },
+    {
+      "id": 113,
+      "col": 1,
+      "row": 7,
+      "name": "fallen_bamboo_leaves",
+      "category": "decal",
+      "solid": false
+    },
+    {
+      "id": 114,
+      "col": 2,
+      "row": 7,
+      "name": "puddle_lantern_reflect",
+      "category": "decal",
+      "solid": false
+    },
+    {
+      "id": 115,
+      "col": 3,
+      "row": 7,
+      "name": "courtyard_moss",
+      "category": "decal",
+      "solid": false
+    },
+    {
+      "id": 116,
+      "col": 4,
+      "row": 7,
+      "name": "earthen_jar",
+      "category": "small_prop",
+      "solid": true
+    },
+    {
+      "id": 117,
+      "col": 5,
+      "row": 7,
+      "name": "wood_bucket",
+      "category": "small_prop",
+      "solid": true
+    },
+    {
+      "id": 118,
+      "col": 6,
+      "row": 7,
+      "name": "firewood_stack",
+      "category": "small_prop",
+      "solid": true
+    },
+    {
+      "id": 119,
+      "col": 7,
+      "row": 7,
+      "name": "straw_mat",
+      "category": "decal",
+      "solid": false
+    },
+    {
+      "id": 120,
+      "col": 8,
+      "row": 7,
+      "name": "talisman_banner",
+      "category": "decal",
+      "solid": false
+    },
+    {
+      "id": 121,
+      "col": 9,
+      "row": 7,
+      "name": "herb_basket",
+      "category": "small_prop",
+      "solid": true
+    },
+    {
+      "id": 122,
+      "col": 10,
+      "row": 7,
+      "name": "potted_bamboo",
+      "category": "small_prop",
+      "solid": true
+    },
+    {
+      "id": 123,
+      "col": 11,
+      "row": 7,
+      "name": "prop_shadow_oval",
+      "category": "decal",
+      "solid": false
+    },
+    {
+      "id": 124,
+      "col": 12,
+      "row": 7,
+      "name": "road_signpost",
+      "category": "small_prop",
+      "solid": true
+    },
+    {
+      "id": 125,
+      "col": 13,
+      "row": 7,
+      "name": "stone_milestone",
+      "category": "small_prop",
+      "solid": true
+    },
+    {
+      "id": 126,
+      "col": 14,
+      "row": 7,
+      "name": "stone_lantern_unlit",
+      "category": "small_prop",
+      "solid": true
+    },
+    {
+      "id": 127,
+      "col": 15,
+      "row": 7,
+      "name": "stone_lantern_lit",
+      "category": "small_prop",
+      "solid": true,
+      "emissive": true
+    }
+  ]
+}

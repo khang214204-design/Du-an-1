@@ -1,0 +1,65 @@
+{
+  "name": "boss_wolf_king",
+  "description": "Hắc Phong Lang Vương — Mini-Boss/Boss Rừng Hắc Phong (96x96, 4 dirs S/E/N/W): idle, run, telegraph (570ms), lunge, howl_summon (gọi sói con), death.",
+  "image": "boss_wolf_king.png",
+  "frameWidth": 96,
+  "frameHeight": 96,
+  "columns": 27,
+  "rows": 4,
+  "directions": [
+    "S",
+    "E",
+    "N",
+    "W"
+  ],
+  "anchor": {
+    "x": 48,
+    "y": 79
+  },
+  "collisionRadius": 20,
+  "isBoss": true,
+  "animations": {
+    "idle": {
+      "startCol": 0,
+      "frames": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "run": {
+      "startCol": 4,
+      "frames": 8,
+      "fps": 11,
+      "loop": true
+    },
+    "telegraph": {
+      "startCol": 12,
+      "frames": 4,
+      "fps": 7,
+      "loop": false,
+      "durationMs": 570
+    },
+    "attack": {
+      "startCol": 16,
+      "frames": 4,
+      "fps": 14,
+      "loop": false,
+      "activeFrames": [
+        1,
+        2
+      ]
+    },
+    "howl_summon": {
+      "startCol": 20,
+      "frames": 4,
+      "fps": 8,
+      "loop": false,
+      "summonFrame": 2
+    },
+    "death": {
+      "startCol": 24,
+      "frames": 3,
+      "fps": 7,
+      "loop": false
+    }
+  }
+}

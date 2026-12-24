@@ -1,0 +1,57 @@
+{
+  "name": "skill_icons",
+  "description": "8 crisp 24x24 Xianxia skill icons (4 primary active skills + dodge, spirit flame, meditation, pet guard).",
+  "image": "skill_icons.png",
+  "iconWidth": 24,
+  "iconHeight": 24,
+  "icons": [
+    {
+      "index": 0,
+      "id": "skill_sword_qi",
+      "label": "Thanh Vân Kiếm Khí",
+      "role": "slot_1"
+    },
+    {
+      "index": 1,
+      "id": "skill_whirlwind_slash",
+      "label": "Hồi Phong Liên Trảm",
+      "role": "slot_2"
+    },
+    {
+      "index": 2,
+      "id": "skill_jade_shield",
+      "label": "Hộ Thể Linh Quang",
+      "role": "slot_3"
+    },
+    {
+      "index": 3,
+      "id": "skill_thunder_palm",
+      "label": "Cửu Tiêu Lôi Quyết",
+      "role": "slot_4"
+    },
+    {
+      "index": 4,
+      "id": "skill_dodge_dash",
+      "label": "Ngự Phong Thân Pháp",
+      "role": "dodge"
+    },
+    {
+      "index": 5,
+      "id": "skill_spirit_flame",
+      "label": "Thanh Liên Linh Hỏa",
+      "role": "extra_fire"
+    },
+    {
+      "index": 6,
+      "id": "skill_meditate",
+      "label": "Tụ Linh Tọa Thiền",
+      "role": "meditate"
+    },
+    {
+      "index": 7,
+      "id": "skill_beast_guard",
+      "label": "Linh Thú Hộ Chủ",
+      "role": "pet_guard"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "light_cone",
+  "description": "Directional lantern / Thần Thức light cone facing East (rotate by player aim angle; use with destination-out on darkness mask + additive warm pass).",
+  "image": "light_cone.png",
+  "width": 256,
+  "height": 256,
+  "origin": {
+    "x": 28,
+    "y": 128
+  },
+  "defaultDirection": "E",
+  "coneAngleDeg": 68,
+  "rangePx": 220
+}
