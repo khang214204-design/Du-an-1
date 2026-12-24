@@ -1,0 +1,346 @@
+{
+  "name": "trees",
+  "description": "Dark mountain pine & black bamboo trees in 3 sizes (full + split trunk/canopy for Liminaut fade-behind), stumps, bushes, boulder.",
+  "image": "trees.png",
+  "imageWidth": 448,
+  "imageHeight": 204,
+  "sprites": [
+    {
+      "id": "pine_small",
+      "x": 4,
+      "y": 4,
+      "w": 32,
+      "h": 48,
+      "anchor": {
+        "x": 16,
+        "y": 43
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 5,
+      "notes": "Combined reference sprite"
+    },
+    {
+      "id": "pine_small_trunk",
+      "x": 40,
+      "y": 4,
+      "w": 32,
+      "h": 48,
+      "anchor": {
+        "x": 16,
+        "y": 43
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 5,
+      "pairCanopy": "pine_small_canopy"
+    },
+    {
+      "id": "pine_small_canopy",
+      "x": 76,
+      "y": 4,
+      "w": 32,
+      "h": 48,
+      "anchor": {
+        "x": 16,
+        "y": 43
+      },
+      "layer": "canopy",
+      "pairTrunk": "pine_small_trunk"
+    },
+    {
+      "id": "pine_medium",
+      "x": 112,
+      "y": 4,
+      "w": 48,
+      "h": 64,
+      "anchor": {
+        "x": 24,
+        "y": 58
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 7,
+      "notes": "Combined reference sprite"
+    },
+    {
+      "id": "pine_medium_trunk",
+      "x": 164,
+      "y": 4,
+      "w": 48,
+      "h": 64,
+      "anchor": {
+        "x": 24,
+        "y": 58
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 7,
+      "pairCanopy": "pine_medium_canopy"
+    },
+    {
+      "id": "pine_medium_canopy",
+      "x": 216,
+      "y": 4,
+      "w": 48,
+      "h": 64,
+      "anchor": {
+        "x": 24,
+        "y": 58
+      },
+      "layer": "canopy",
+      "pairTrunk": "pine_medium_trunk"
+    },
+    {
+      "id": "pine_large",
+      "x": 268,
+      "y": 4,
+      "w": 64,
+      "h": 80,
+      "anchor": {
+        "x": 32,
+        "y": 74
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 10,
+      "notes": "Combined reference sprite"
+    },
+    {
+      "id": "pine_large_trunk",
+      "x": 336,
+      "y": 4,
+      "w": 64,
+      "h": 80,
+      "anchor": {
+        "x": 32,
+        "y": 74
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 10,
+      "pairCanopy": "pine_large_canopy"
+    },
+    {
+      "id": "pine_large_canopy",
+      "x": 4,
+      "y": 88,
+      "w": 64,
+      "h": 80,
+      "anchor": {
+        "x": 32,
+        "y": 74
+      },
+      "layer": "canopy",
+      "pairTrunk": "pine_large_trunk"
+    },
+    {
+      "id": "bamboo_small",
+      "x": 72,
+      "y": 88,
+      "w": 24,
+      "h": 48,
+      "anchor": {
+        "x": 12,
+        "y": 43
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 4
+    },
+    {
+      "id": "bamboo_small_trunk",
+      "x": 100,
+      "y": 88,
+      "w": 24,
+      "h": 48,
+      "anchor": {
+        "x": 12,
+        "y": 43
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 4,
+      "pairCanopy": "bamboo_small_canopy"
+    },
+    {
+      "id": "bamboo_small_canopy",
+      "x": 128,
+      "y": 88,
+      "w": 24,
+      "h": 48,
+      "anchor": {
+        "x": 12,
+        "y": 43
+      },
+      "layer": "canopy",
+      "pairTrunk": "bamboo_small_trunk"
+    },
+    {
+      "id": "bamboo_medium",
+      "x": 156,
+      "y": 88,
+      "w": 32,
+      "h": 64,
+      "anchor": {
+        "x": 16,
+        "y": 58
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 6
+    },
+    {
+      "id": "bamboo_medium_trunk",
+      "x": 192,
+      "y": 88,
+      "w": 32,
+      "h": 64,
+      "anchor": {
+        "x": 16,
+        "y": 58
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 6,
+      "pairCanopy": "bamboo_medium_canopy"
+    },
+    {
+      "id": "bamboo_medium_canopy",
+      "x": 228,
+      "y": 88,
+      "w": 32,
+      "h": 64,
+      "anchor": {
+        "x": 16,
+        "y": 58
+      },
+      "layer": "canopy",
+      "pairTrunk": "bamboo_medium_trunk"
+    },
+    {
+      "id": "bamboo_large",
+      "x": 264,
+      "y": 88,
+      "w": 48,
+      "h": 72,
+      "anchor": {
+        "x": 24,
+        "y": 66
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 8
+    },
+    {
+      "id": "bamboo_large_trunk",
+      "x": 316,
+      "y": 88,
+      "w": 48,
+      "h": 72,
+      "anchor": {
+        "x": 24,
+        "y": 66
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 8,
+      "pairCanopy": "bamboo_large_canopy"
+    },
+    {
+      "id": "bamboo_large_canopy",
+      "x": 368,
+      "y": 88,
+      "w": 48,
+      "h": 72,
+      "anchor": {
+        "x": 24,
+        "y": 66
+      },
+      "layer": "canopy",
+      "pairTrunk": "bamboo_large_trunk"
+    },
+    {
+      "id": "stump_pine",
+      "x": 420,
+      "y": 88,
+      "w": 24,
+      "h": 20,
+      "anchor": {
+        "x": 12,
+        "y": 16
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 5
+    },
+    {
+      "id": "stump_mossy",
+      "x": 4,
+      "y": 172,
+      "w": 24,
+      "h": 20,
+      "anchor": {
+        "x": 12,
+        "y": 16
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 5
+    },
+    {
+      "id": "stump_bamboo",
+      "x": 32,
+      "y": 172,
+      "w": 20,
+      "h": 16,
+      "anchor": {
+        "x": 10,
+        "y": 13
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 4
+    },
+    {
+      "id": "bush_dark",
+      "x": 56,
+      "y": 172,
+      "w": 24,
+      "h": 20,
+      "anchor": {
+        "x": 12,
+        "y": 16
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 5
+    },
+    {
+      "id": "bush_berry",
+      "x": 84,
+      "y": 172,
+      "w": 24,
+      "h": 20,
+      "anchor": {
+        "x": 12,
+        "y": 16
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 5
+    },
+    {
+      "id": "bush_spirit",
+      "x": 112,
+      "y": 172,
+      "w": 24,
+      "h": 20,
+      "anchor": {
+        "x": 12,
+        "y": 16
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 5,
+      "emissive": true,
+      "lightColor": "#7fffd4",
+      "lightRadius": 28
+    },
+    {
+      "id": "boulder_mossy",
+      "x": 140,
+      "y": 172,
+      "w": 32,
+      "h": 28,
+      "anchor": {
+        "x": 16,
+        "y": 23
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 9
+    }
+  ]
+}

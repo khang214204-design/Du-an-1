@@ -1,0 +1,232 @@
+{
+  "name": "village_props",
+  "description": "Thanh Khe / Thanh Thach village props with exact Y-sort foot anchors and lantern/spirit light emitter offsets.",
+  "image": "village_props.png",
+  "imageWidth": 384,
+  "imageHeight": 168,
+  "sprites": [
+    {
+      "id": "village_house_small",
+      "x": 4,
+      "y": 4,
+      "w": 84,
+      "h": 80,
+      "anchor": {
+        "x": 42,
+        "y": 74
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 24,
+      "emissive": true,
+      "lightOffset": {
+        "x": 28,
+        "y": 44
+      },
+      "lightColor": "#ffb347",
+      "lightRadius": 64
+    },
+    {
+      "id": "sect_pavilion_shrine",
+      "x": 92,
+      "y": 4,
+      "w": 96,
+      "h": 92,
+      "anchor": {
+        "x": 48,
+        "y": 84
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 28,
+      "emissive": true,
+      "lightOffset": {
+        "x": 48,
+        "y": 48
+      },
+      "lightColor": "#ffb347",
+      "lightRadius": 88
+    },
+    {
+      "id": "stone_well",
+      "x": 192,
+      "y": 4,
+      "w": 36,
+      "h": 42,
+      "anchor": {
+        "x": 18,
+        "y": 36
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 10
+    },
+    {
+      "id": "lantern_post_lit",
+      "x": 232,
+      "y": 4,
+      "w": 24,
+      "h": 46,
+      "anchor": {
+        "x": 10,
+        "y": 41
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 4,
+      "emissive": true,
+      "lightOffset": {
+        "x": 16,
+        "y": 17
+      },
+      "lightColor": "#ffb347",
+      "lightRadius": 76
+    },
+    {
+      "id": "lantern_post_unlit",
+      "x": 260,
+      "y": 4,
+      "w": 24,
+      "h": 46,
+      "anchor": {
+        "x": 10,
+        "y": 41
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 4
+    },
+    {
+      "id": "stone_lantern_tall_lit",
+      "x": 288,
+      "y": 4,
+      "w": 24,
+      "h": 36,
+      "anchor": {
+        "x": 12,
+        "y": 32
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 5,
+      "emissive": true,
+      "lightOffset": {
+        "x": 12,
+        "y": 13
+      },
+      "lightColor": "#ffb347",
+      "lightRadius": 60
+    },
+    {
+      "id": "wooden_table_tea",
+      "x": 316,
+      "y": 4,
+      "w": 36,
+      "h": 28,
+      "anchor": {
+        "x": 18,
+        "y": 23
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 10
+    },
+    {
+      "id": "wooden_stool",
+      "x": 356,
+      "y": 4,
+      "w": 16,
+      "h": 16,
+      "anchor": {
+        "x": 8,
+        "y": 13
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 4
+    },
+    {
+      "id": "treasure_chest_closed",
+      "x": 4,
+      "y": 100,
+      "w": 24,
+      "h": 22,
+      "anchor": {
+        "x": 12,
+        "y": 18
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 7
+    },
+    {
+      "id": "treasure_chest_open",
+      "x": 32,
+      "y": 100,
+      "w": 24,
+      "h": 22,
+      "anchor": {
+        "x": 12,
+        "y": 18
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 7
+    },
+    {
+      "id": "ancient_stele",
+      "x": 60,
+      "y": 100,
+      "w": 28,
+      "h": 48,
+      "anchor": {
+        "x": 14,
+        "y": 43
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 8,
+      "emissive": true,
+      "lightOffset": {
+        "x": 14,
+        "y": 22
+      },
+      "lightColor": "#7fffd4",
+      "lightRadius": 44
+    },
+    {
+      "id": "spirit_array_ground",
+      "x": 92,
+      "y": 100,
+      "w": 64,
+      "h": 64,
+      "anchor": {
+        "x": 32,
+        "y": 32
+      },
+      "layer": "ground_decal",
+      "emissive": true,
+      "lightOffset": {
+        "x": 32,
+        "y": 32
+      },
+      "lightColor": "#7fffd4",
+      "lightRadius": 84
+    },
+    {
+      "id": "herb_drying_rack",
+      "x": 160,
+      "y": 100,
+      "w": 36,
+      "h": 28,
+      "anchor": {
+        "x": 18,
+        "y": 24
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 9
+    },
+    {
+      "id": "notice_board",
+      "x": 200,
+      "y": 100,
+      "w": 36,
+      "h": 38,
+      "anchor": {
+        "x": 18,
+        "y": 34
+      },
+      "layer": "y_sorted",
+      "collisionRadius": 8
+    }
+  ]
+}

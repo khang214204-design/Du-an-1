@@ -1,0 +1,88 @@
+# Asset Manifest — *Phàm Trần Vấn Đạo* (`feat/assets-r2`)
+
+Tài liệu danh mục kỹ thuật để **Trưởng code** nối trực tiếp toàn bộ asset pixel-art (góc nhìn 3/4 top-down kiểu *Liminaut × Tu Tiên cổ trang*) vào renderer M2b+.
+
+- **Quy ước chung:** Pixel-art nguyên gốc (`image-rendering: pixelated`), không khử răng cưa, nền trong suốt RGBA PNG.
+- **Bảng màu chuẩn:** Nền đêm thủy mặc `#07111a`, tùng/rêu tối `#0c1a19 → #3c7460`, đá lạnh `#101720 → #7a91a6`, điểm nhấn **Linh Đăng** `#ffb347` & **Linh Quang** `#7fffd4`, chu sa `#c94a4a`.
+
+---
+
+## Tiến độ theo bảng ưu tiên (`ASSET-SPEC-AI-PHO.md`)
+
+| # | Đường dẫn | Trạng thái | Lô | Metadata JSON | Ảnh Preview |
+|---|---|---|---|---|---|
+| 1 | `public/assets/tiles/forest_tileset.png` | ✅ Đã giao | Lô 1 | `forest_tileset.json` | `docs/assets/preview_batch1_tilesets.png` |
+| 2 | `public/assets/tiles/village_tileset.png` | ✅ Đã giao | Lô 1 | `village_tileset.json` | `docs/assets/preview_batch1_tilesets.png` |
+| 3 | `public/assets/props/trees.png` | ✅ Đã giao | Lô 2 | `trees.json` | `docs/assets/preview_batch2_props.png` |
+| 4 | `public/assets/props/village_props.png` | ✅ Đã giao | Lô 2 | `village_props.json` | `docs/assets/preview_batch2_props.png` |
+| 5 | `public/assets/sprites/hero_attack.png` | ⏳ Kế tiếp | Lô 3 | — | — |
+| 6 | `public/assets/sprites/mob_wind_wolf.png` | ⏳ Kế tiếp | Lô 3 | — | — |
+| 7 | `public/assets/sprites/mob_boar.png`, `boss_wolf_king.png` | ⏳ Kế tiếp | Lô 4 | — | — |
+| 8 | `public/assets/vfx/*.png` | ⏳ Kế tiếp | Lô 5 | — | — |
+| 9 | `public/assets/fx/fog_*.png`, `light_cone.png`, `leaf_*.png` | ⏳ Kế tiếp | Lô 5 | — | — |
+| 10 | `public/assets/ui/*.png` | ⏳ Kế tiếp | Lô 6 | — | — |
+
+---
+
+## Chi tiết các lô đã giao
+
+### Lô 1 — Tilesets 16×16 (`#1`, `#2`)
+
+#### 1. `public/assets/tiles/forest_tileset.png` (+ `forest_tileset.json`)
+- **Kích thước:** `256×160` px (`16×10` = **160 tile** kích thước `16×16` px).
+- **Cấu trúc hàng:**
+  - **Hàng 0 (`0–15`):** 4 biến thể cỏ tùng tối (`dark_grass`), 4 cỏ rêu (`moss_grass`), 4 nền lá thông rụng (`pine_needles`), 4 cỏ linh mạch (`spirit_grass`).
+  - **Hàng 1 (`16–31`):** Bộ autotile đường đất ẩm 13 ô (`3×3` + 4 góc lõm) + sỏi, vết bánh xe, mảng đất nhỏ.
+  - **Hàng 2 (`32–47`):** Bộ autotile đường lát đá rêu cổ 13 ô + đá nứt, đá khắc linh văn, bậc đá rêu.
+  - **Hàng 3 (`48–63`):** Bộ autotile suối đêm 13 ô + 2 frame nước động (`water_center`: `[52, 61, 62]` @ `3 fps`) + lá sen tối.
+  - **Hàng 4 (`64–79`):** Vách đá 3/4 (mép trên, mặt đá dựng, chân vách, 4 góc lõm) + bậc thang đá khoét vách (`77–79`).
+  - **Hàng 5 (`80–95`):** Rìa rừng rậm tối sâu (`#07111a`) 13 ô + khúc gỗ mục phủ rêu (`93–95`).
+  - **Hàng 6 (`96–111`):** 16 decal mặt đất nền trong suốt (`ground-decal` layer): bụi cỏ, dương xỉ, linh thảo mầm (`#7fffd4`), đá cuội, nấm thường/linh cô, vết vuốt yêu lang, mảnh vỡ, bùa giấy rơi.
+  - **Hàng 7 (`112–127`):** Khe linh mạch phát sáng (`112–115`) + nền cổ tích/tế đàn 3×3 (`116–124`) + biến thể nứt/khảm đồng.
+  - **Hàng 8 (`128–143`):** Cầu gỗ bắc suối ngang (`128–131`), dọc (`132–135`), đá bước qua suối (`136–139`), cột mốc & hàng rào hỏng (`140–143`).
+  - **Hàng 9 (`144–159`):** Đầm độc (3×3 mép + 3 frame bọt khí `[153, 154, 155]` @ `3 fps`) + 4 decal rễ cây bò mặt đất.
+
+#### 2. `public/assets/tiles/village_tileset.png` (+ `village_tileset.json`)
+- **Kích thước:** `256×128` px (`16×8` = **128 tile** kích thước `16×16` px).
+- **Cấu trúc hàng:**
+  - **Hàng 0 (`0–15`):** Đất nện làng (`0–3`), quảng trường đá xanh Thanh Thạch 3×3 (`4–12`), đá hoa văn trung tâm, bó vỉa, ô đá ánh đèn ấm.
+  - **Hàng 1 (`16–31`):** Sàn gỗ ngang/dọc, mép hiên nhà có bóng đổ (`24–27`), chiếu/ngưỡng cửa nội thất (`28–31`).
+  - **Hàng 2 (`32–47`):** Tường vôi cổ + cột gỗ + cửa sổ song gỗ tối & **cửa sổ sáng đèn ấm `#ffb347`** (`39`, `emissive: true`), chân tường đá, tường ván gỗ.
+  - **Hàng 3 (`48–63`):** Cửa gỗ 2 cánh (đóng/mở), cột sơn son chu sa (`56–59`), mái hiên quầy hàng (`60–63`).
+  - **Hàng 4 (`64–79`):** Mái ngói âm dương xám xanh 3×3 (`64–72`), hồi mái, mái rêu, ống khói.
+  - **Hàng 5 (`80–95`):** Mái ngói lưu ly xanh tối viền vàng cho Từ Đường/Đan Phòng (`80–88`) + tường đá thấp bao sân (`89–95`).
+  - **Hàng 6 (`96–111`):** Hàng rào gỗ (`96–101`), hàng rào trúc đen (`102–107`), bậc thang đá 4 hướng (`108–111`).
+  - **Hàng 7 (`112–127`):** Decal làng (vết xe, lá trúc, vũng nước phản đèn, rêu), chum đất, xô gỗ, củi, chiếu cói, bùa treo, mẹt phơi thảo dược, chậu trúc, bảng chỉ đường, đèn đá nhỏ tắt/sáng (`127`, `emissive: true`).
+
+---
+
+### Lô 2 — Props Cây cối & Công trình Làng (`#3`, `#4`)
+
+#### 3. `public/assets/props/trees.png` (+ `trees.json`)
+- **Kích thước:** `448×204` px (**25 sprite**).
+- **Cơ chế tách lớp Liminaut (`y_sorted` + `canopy`):**
+  - **Tùng cổ Hắc Phong 3 cỡ:** `pine_small` (`32×48`), `pine_medium` (`48×64`), `pine_large` (`64×80`). Mỗi cỡ có đủ 3 bản: bản ghép (`pine_*`), lớp thân + bóng đổ (`pine_*_trunk`, vẽ ở `y_sorted`), và lớp tán riêng (`pine_*_canopy`, vẽ ở `canopy` để giảm alpha khi người chơi đi luồn dưới tán!).
+  - **Trúc đen 3 cỡ:** `bamboo_small` (`24×48`), `bamboo_medium` (`32×64`), `bamboo_large` (`48×72`), đều có cặp `_trunk` + `_canopy` giống hệt tùng.
+  - **Gốc cây & bụi & đá:** `stump_pine`, `stump_mossy`, `stump_bamboo`, `bush_dark`, `bush_berry`, `bush_spirit` (`emissive: true`, `#7fffd4`), `boulder_mossy`.
+  - Mọi sprite đều có `anchor: { x, y }` tại tâm chân tiếp đất và `collisionRadius` trong `trees.json`.
+
+#### 4. `public/assets/props/village_props.png` (+ `village_props.json`)
+- **Kích thước:** `384×168` px (**14 sprite**).
+- **Danh sách & thông số ánh sáng:**
+  - `village_house_small` (`84×80`, anchor `42, 74`): Nhà cổ Thanh Khê có cửa sổ & đèn hắt ấm (`#ffb347`, radius `64`).
+  - `sect_pavilion_shrine` (`96×92`, anchor `48, 84`): Từ Đường / Đình cổ mái ngói lưu ly 2 tầng, cột chu sa, 2 đèn lồng (`#ffb347`, radius `88`).
+  - `stone_well` (`36×42`, anchor `18, 36`): Giếng đá có mái ngói nhỏ & ròng rọc.
+  - `lantern_post_lit` / `lantern_post_unlit` (`24×46`, anchor `10, 41`): Cột **Linh Đăng** treo đèn lồng (`lightOffset: {16, 17}`, `#ffb347`, radius `76`).
+  - `stone_lantern_tall_lit` (`24×36`, anchor `12, 32`): Đèn đá cổ trang (`lightOffset: {12, 13}`, `#ffb347`, radius `60`).
+  - `wooden_table_tea` (`36×28`), `wooden_stool` (`16×16`): Bộ bàn trà ghép hợp với `npc_elder_tea.png`.
+  - `treasure_chest_closed` / `treasure_chest_open` (`24×22`): Rương sơn son bọc đồng khóa ngọc.
+  - `ancient_stele` (`28×48`, anchor `14, 43`): Bia đá cổ khắc văn tự linh quang (`#7fffd4`, radius `44`).
+  - `spirit_array_ground` (`64×64`, anchor `32, 32`, layer `ground_decal`): **Trận Pháp Tụ Linh** bát quái phát sáng (`#7fffd4`, radius `84`).
+  - `herb_drying_rack` (`36×28`), `notice_board` (`36×38`): Giá phơi thảo dược & bảng cáo thị làng.
+
+---
+
+### Asset có sẵn từ M1 (`public/assets/sprites/`)
+- `hero_walk_4dir.png` (`512×256`, 8 frame × 4 hướng S/E/N/W, khung `64×64`, `footY = 51`)
+- `hero_qingyun.png`, `senior_sister.png`, `swordsman_maple.png`, `pet_cat.png`, `pet_shiba.png` (`64×64` đơn)
+- `npc_elder_tea.png`, `npc_herbalist_chat.png` (`256×256`), `npc_scout_bow.png` (`256×128`)
